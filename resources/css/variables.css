@@ -1,0 +1,29 @@
+ /* cho phép khai báo biến CSS dùng chung toàn website */
+:root {
+    /* màu sắc thương hiệu*/
+    --fc-primary: #0057B8;
+    --fc-primary-soft: #E5EEF8;
+
+    /* Màu nền */
+    --fc-bg: #FBFAF9;
+    --fc-surface: #FFFFFF;
+
+    /* màu chữ*/
+    --fc-text: #243447;
+    --fc-muted: #64748B;
+
+    /* Đường viền và bo góc */
+    --fc-border: #E5E0DC;
+    --fc-radius: 12px;
+
+    /* Kích thước giao diện */
+    --fc-sidebar-width: 220px;
+    --fc-sidebar-collapsed: 56px;
+    --fc-topbar-height: 56px;
+    --fc-content-max: 1280px;
+    --fc-bottom-nav-height: 60px;
+
+    /* Phông chữ */
+    --fc-font: "Be Vietnam Pro", system-ui, sans-serif;
+
+}

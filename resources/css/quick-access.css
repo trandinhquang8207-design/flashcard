@@ -1,0 +1,137 @@
+/* 1. Khu vực quick access */
+.fc-quick {
+    container: fc-quick / inline-size;
+    min-width: 0;
+    margin-top: 20px;
+}
+
+.fc-quick-title {
+    margin: 0 0 10px;
+
+    color: var(--fc-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* 2.Danh sách ô chức năng*/
+.fc-quick-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 12px;
+    padding: 0;
+}
+
+.fc-quick-item {
+    display: flex;
+    min-width: 0;
+}
+
+/* 3. Toàn bộ là vùng tương tác */
+.fc-quick-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    min-height: 112px;
+    padding: 12px;
+
+    border: 1px solid var(--fc-border);
+    border-radius: 16px;
+
+    background: var(--fc-surface);
+    color: var(--fc-text);
+
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    box-shadow: 0 1px 3px rgb(36 52 71 / 4%);
+
+    transition: 
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Điều hướng bằng bàn phím */
+.fc-quick-card[href]:focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 2px;
+}
+
+/* Chức năng chưa kích hoạt */
+.fc-quick-card[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+/* Hiệu ứng hover trên desktop */
+@media (hover: hover) and (pointer: fine) {
+    .fc-quick-card[href]:hover {
+        border-color: var(--fc-primary);
+        color: var(--fc-text);
+
+        box-shadow: 0 4px 12px rgb( 36 52 71 / 8%);
+    }
+}
+
+/* Icon và nội dung */
+.fc-quick-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    margin-bottom: 8px;
+    border-radius: 12px;
+
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+
+    font-size: 20px;
+}
+
+.fc-quick-label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.fc-quick-description {
+    margin-top: 2px;
+
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* 5. Responsive Mobile */
+@container fc-quick (min-width: 270px) {
+    .fc-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* 6.Responsive Tablet */
+@container fc-quick (min-width: 600px){
+    .fc-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* 7.Responsive Desktop */
+@container fc-quick (min-width: 1000px) {
+    .fc-quick-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* 8. Hỗ trợ giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .fc-quick-card {
+        transition: none;
+    }
+}

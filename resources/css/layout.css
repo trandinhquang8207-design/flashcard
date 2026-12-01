@@ -1,0 +1,54 @@
+
+/* Bố cục chung */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Khu vực nội dung */
+.app-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Thanh điều hướng phía trên */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+
+    min-height: var(--fc-topbar-height);
+    padding: 0 24px;
+
+    background: var(--fc-surface);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+/* Nội dung chính */
+.app-main {
+    max-width: var(--fc-content-max);
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Responsive điện thoại */
+@media (max-width: 767.98px) {
+    .app-wrapper{
+        display: block;
+
+        padding-bottom: calc(
+            var(--fc-bottom-nav-height)
+            + env(safe-area-inset-bottom, 0px)
+        );
+    }
+
+    .app-topbar,
+    .app-main{
+        padding-inline: 16px;
+    }
+}
+

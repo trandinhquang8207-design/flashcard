@@ -1,0 +1,186 @@
+/* 1. Thanh điều hướng dùng chung */
+.app-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 110;
+
+    align-self: flex-start;
+    flex: 0 0 auto;
+
+    width: var(--fc-sidebar-collapsed);
+
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    
+    gap: 12px;
+    padding: 7px;
+
+    background: var(--fc-surface);
+    border-right: 1px solid var(--fc-border);
+
+    overflow: hidden auto;
+    transition: width 0.25s ease;
+}
+
+/* 2. Logo và liên kết menu */
+.app-brand,
+.sidebar-link {
+    display: flex;
+    align-items: center;
+
+    gap:8px;
+    min-height: 44px;
+
+    color: var(--fc-muted);
+    text-decoration: none;
+    white-space: nowrap;
+
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.app-brand {
+    color: var(--fc-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* 3.icon */
+.app-brand .bi,
+.sidebar-link .bi {
+    flex: 0 0 40px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.app-brand .bi {
+    font-size: 22px;
+}
+
+.sidebar-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sidebar-item {
+    margin-bottom: 4px;
+}
+
+/* 5. Tên chức năng */
+.sidebar-label {
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 6.Trạng thái menu */
+.sidebar-link:not(.is-pending):hover,
+.sidebar-link.active {
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary)
+}
+
+.sidebar-link.active {
+    font-weight: 600;
+}
+
+.sidebar-link.is-pending {
+    cursor: default;
+}
+
+/* hỗ trợ bàn phím */
+.app-sidebar :focus-visible {
+    outline-offset: -2px;
+}
+
+/* 7. Desktop - hover expand */
+@media (min-width: 768px)
+    and (hover: hover)
+    and (pointer: fine) {
+        .app-sidebar:hover,
+        .app-sidebar:has(:focus-visible) {
+            width: var(--fc-sidebar-width);
+        }
+
+        .app-sidebar:hover .sidebar-label,
+        .app-sidebar:has(:focus-visible) {
+            display: block;
+        }
+    }
+/* 8. Mobile - Bottom navigation */
+@media (max-width: 767.98px) {
+    .app-sidebar {
+        position: fixed;
+        inset: auto 0 0;
+
+        width: 100%;
+
+        height: calc(
+            var(--fc-bottom-nav-height) 
+            + env(safe-area-inset-bottom, 0px)
+        );
+        
+        display: block;
+
+        padding: 0 0 env(
+            safe-area-inset-bottom, 0px
+        );
+
+        border-right: 0;
+        border-top: 1px solid var(--fc-border);
+
+        overflow: hidden;
+        transition: none;
+    }
+
+    .app-sidebar .app-brand {
+        display: none;
+    }
+
+    .sidebar-menu {
+        height: 100%;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .sidebar-list {
+        display: flex;
+        height: 100%;
+    }
+
+    .sidebar-item {
+        flex: 1 0 44px;
+        margin: 0;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        height: 100%;
+
+        border-radius: 0;
+        border-top: 3px solid transparent;
+    }
+
+    .sidebar-link .bi {
+        flex: 0 0 auto;
+        font-size: 21px;
+    }
+
+    .sidebar-link.active {
+        background: transparent;
+        border-top-color: var(--fc-primary);
+    }
+}
+
+/* 9.Hỗ trợ giảm chuyển động */
+@media (prefers-reduced-data: reduce) {
+    .app-sidebar {
+        transition: none;
+    }
+}

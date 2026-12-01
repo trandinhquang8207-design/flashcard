@@ -1,0 +1,23 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+@import "./variables.css";
+@import "./layout.css";
+@import "./sidebar.css";
+@import "./topbar.css";
+@import "./welcome-banner.css";
+@import "./quick-access.css";
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fc-bg);
+    color: var(--fc-text);
+    font-family: var(--fc-font);
+}
+
+/* Hỗ trợ điều hướng bằng bàn phím */
+:focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 3px;
+}

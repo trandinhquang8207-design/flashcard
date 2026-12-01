@@ -1,0 +1,286 @@
+/* 1.Topbar layout */
+.app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    min-height: var(--fc-topbar-height);
+    padding: 8px 24px;
+
+    background: var(--fc-surface);
+    border-bottom: 1px solid var(--fc-border);
+}
+
+.topbar-left {
+    flex: 1 1 0;
+    min-width: 120px;
+}
+
+.topbar-left .breadcrumb {
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.topbar-left .breadcrumb-item {
+    white-space: nowrap;
+}
+
+.topbar-left .breadcrumb-item.active {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbar-left a {
+    color: var(--fc-primary);
+}
+.topbar-center {
+    flex: 0 1 360px;
+    min-width: 112px;
+}
+
+.topbar-right {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-width: 0;
+}
+
+/* 2.Search Wrapper */
+.topbar-search-form{
+    margin: 0;
+}
+
+.topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 40px;
+    padding: 0 14px;
+
+    background: #efedeb;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    color: var(--fc-muted);
+    text-decoration: none;
+
+    font-size: 14px;
+    transition: 
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+/* Guest: cả thanh là link */
+.topbar-search-link {
+    cursor: pointer;
+}
+
+/* User: focus vào cả khối khi input được chọn */
+.topbar-search:focus-within,
+.topbar-search-link:hover {
+    border-color: var(--fc-primary);
+    background-color: var(--fc-surface);
+}
+
+.topbar-search:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.topbar-search-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.topbar-search-placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.topbar-search-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0;
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--fc-text);
+}
+
+.topbar-search-input::placeholder {
+    color: var(--fc-muted);
+}
+
+/* 3. Right actions */
+.topbar-actions,
+.topbar-user,
+.topbar-login {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-actions .btn {
+    --bs-btn-font-size: 0.8125rem;
+    --bs-btn-padding-x: 0.625rem;
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.topbar-actions .btn-primary {
+    --bs-btn-bg: var(--fc-primary);
+    --bs-btn-border-color: var(--fc-primary);
+    --bs-btn-disabled-bg: var(--fc-primary);
+    --bs-btn-disabled-border-color: var(--fc-primary);
+}
+
+.topbar-actions .btn-outline-primary {
+    --bs-btn-color: var(--fc-primary);
+    --bs-btn-border-color: var(--fc-primary);
+    --bs-btn-hover-bg: var(--fc-primary);
+    --bs-btn-hover-border-color: var(--fc-primary);
+    --bs-btn-disabled-color: var(--fc-primary);
+    --bs-btn-disabled-border-color: var(--fc-primary);
+}
+
+.topbar-actions .btn:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+}
+
+.topbar-login {
+    gap: 5px;
+}
+
+.topbar-login .bi {
+    font-size: 16px;
+}
+
+.topbar-user {
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 1px solid var(--fc-border);
+    border-radius: 999px;
+    background: var(--fc-surface);
+    color: var(--fc-text);
+}
+
+.topbar-user .bi {
+    color: var(--fc-primary);
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.topbar-user-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 4.Responsive - Tablet */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .app-topbar {
+        gap: 8px;
+        padding: 8px 16px;
+    }
+
+    .topbar-center {
+        flex-basis: 280px;
+    }
+
+    .topbar-actions {
+        gap: 6px;
+    }
+
+    .topbar-user-name {
+        max-width: 110px;
+    }
+}
+
+/* 5.Responsive - mobile */
+@media (max-width: 767.98px) {
+    .app-topbar{
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        
+        grid-template-areas: "brand account" "search search";
+
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .topbar-left {
+        grid-area: brand;
+        min-width: 0;
+    }
+
+    .topbar-left .breadcrumb-item:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+        grid-area: account;
+        margin-left: 0;
+        justify-self: end;
+    }
+
+    .topbar-center {
+        grid-area: search;
+        
+        min-width: 0;
+        width: 100%;
+        max-width: none;
+    }
+
+    .topbar-actions {
+        gap: 6px;
+    }
+
+    .topbar-actions .btn,
+    .topbar-search,
+    .topbar-user {
+        min-height: 44px;
+    }
+
+    .topbar-search-input {
+        font-size: 16px;
+    }
+
+    .topbar-user-name {
+        max-width: 90px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .app-topbar {
+        padding-inline: 8px;
+        gap: 6px;
+    }
+
+    .topbar-left a {
+        font-size: 13px;
+    }
+
+    .topbar-actions .btn {
+        --bs-btn-font-size: 0.75rem;
+        --bs-btn-padding-x: 0.375rem;
+    }
+}
