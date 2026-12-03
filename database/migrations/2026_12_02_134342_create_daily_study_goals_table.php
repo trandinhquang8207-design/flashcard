@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $driver = DB::getConnection()->getDriverName();
+        $driver = DB::connection()->getDriverName();
 
         if(!in_array($driver, ['mysql', 'pgsql'])) {
             throw new RuntimeException('My SQL Or MariaDB');
@@ -40,7 +40,7 @@ return new class extends Migration
 
         if($isMariaDB) {
             $checkEnabled = DB::selectOne(
-                'SELECT @@SESION.check_constraint_checks AS enabled'
+                'SELECT @@SESSION.check_constraint_checks AS enabled'
             )->enabled;
 
             if((int) $checkEnabled !== 1) {
@@ -62,12 +62,12 @@ return new class extends Migration
                 updated_at TIMESTAMP NULL,
                 PRIMARY KEY (id),
                 UNIQUE KEY dsg_user_date_unique (user_id, study_date),
-                KEY dsg_user_completed_date_idx (user_id, compledted_at, sutdy_date),
-                CONSTRAINT dsg_user_fk FOREIGN KEY (user_id) REFRENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+                KEY dsg_user_completed_date_idx (user_id, completed_at, study_date),
+                CONSTRAINT dsg_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
                 CONSTRAINT dsg_target_positive CHECK (target_new_cards > 0 OR target_review_cards >= 0)
             ) ENGINE = InnoDB 
                 DEFAULT CHARACTER SET utf8mb4
-                COLLATE utf8b4_unicode_ci
+                COLLATE utf8mb4_unicode_ci
 
         SQL);
     }

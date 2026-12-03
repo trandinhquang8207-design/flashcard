@@ -23,4 +23,15 @@ class Card extends Model
     {
         return $this->hasMany(StudyProgress::class);
     }
+
+    //Truy xuất lịch sử ôn tập nhiệm vụ liên quan đến 1 thẻ
+    public function dailyCardReviews(): HasMany {
+        return $this->hasMany(DailyCardReview::class);
+    }
+
+    //Truy xuất các bản ghi lịch ôn của thẻ đối với những người học khác nhau.
+    public function cardReviewSchedules(): HasMany {
+        return $this->hasMany(CardReviewSchedule::class);
+    }
+
 }

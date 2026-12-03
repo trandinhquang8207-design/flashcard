@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -45,5 +46,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    //truy xuất toàn bộ mục tiêu học tập của 1 người dùng.
+    public function dailyStudyGoals(): HasMany {
+        return $this->hasMany(DailyStudyGoal::class);
+    }
+
+    //truy xuất lịch ôn tập của user
+    public function cardReviewSchedules(): HasMany {
+        return $this->hasMany(cardReviewSchedule::class);
     }
 }
