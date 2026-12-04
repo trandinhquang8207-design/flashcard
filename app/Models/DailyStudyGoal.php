@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-Use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DailyStudyGoal extends Model
@@ -20,7 +20,7 @@ class DailyStudyGoal extends Model
     }
 
     public function user(): BelongsTo {
-        return $this->BelongsTo(user::class);
+        return $this->belongsTo(User::class);
     }
 
     public function dailyCardReviews(): HasMany {

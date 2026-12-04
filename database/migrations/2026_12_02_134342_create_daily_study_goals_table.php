@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\support\Facades\DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,8 +13,8 @@ return new class extends Migration
     {
         $driver = DB::connection()->getDriverName();
 
-        if(!in_array($driver, ['mysql', 'pgsql'])) {
-            throw new RuntimeException('My SQL Or MariaDB');
+        if(!in_array($driver, ['mysql', 'mariadb'], true)) {
+            throw new RuntimeException('My SQL or MariaDB');
         }
 
         $version = (string) DB::selectOne('SELECT VERSION() AS version')->version;
@@ -64,7 +64,7 @@ return new class extends Migration
                 UNIQUE KEY dsg_user_date_unique (user_id, study_date),
                 KEY dsg_user_completed_date_idx (user_id, completed_at, study_date),
                 CONSTRAINT dsg_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-                CONSTRAINT dsg_target_positive CHECK (target_new_cards > 0 OR target_review_cards >= 0)
+                CONSTRAINT dsg_target_positive CHECK (target_new_cards > 0 OR target_review_cards > 0)
             ) ENGINE = InnoDB 
                 DEFAULT CHARACTER SET utf8mb4
                 COLLATE utf8mb4_unicode_ci

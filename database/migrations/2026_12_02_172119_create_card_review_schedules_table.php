@@ -51,11 +51,11 @@ return new class extends Migration
                 ->restrictOnUpdate();
 
             
-            $table->foreign('card_id', 'crs_card_fk')
+            $table->foreign('card_id', 'crs_card_restrict_fk')
                 ->references('id')
                 ->on('cards')
                 ->cascadeOnDelete()
-                ->cascadeOnUpdate();
+                ->restrictOnUpdate();
         });
     }
 

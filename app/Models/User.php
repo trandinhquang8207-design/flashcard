@@ -48,6 +48,14 @@ class User extends Authenticatable
         ];
     }
 
+    public function decks(): HasMany {
+        return $this->hasMany(Deck::class);
+    }
+
+    public function studyProgress(): HasMany {
+        return $this->hasMany(StudyProgress::class);
+    }
+
     //truy xuất toàn bộ mục tiêu học tập của 1 người dùng.
     public function dailyStudyGoals(): HasMany {
         return $this->hasMany(DailyStudyGoal::class);
@@ -55,6 +63,6 @@ class User extends Authenticatable
 
     //truy xuất lịch ôn tập của user
     public function cardReviewSchedules(): HasMany {
-        return $this->hasMany(cardReviewSchedule::class);
+        return $this->hasMany(CardReviewSchedule::class);
     }
 }
