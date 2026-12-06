@@ -84,7 +84,7 @@ class StudyCardPoolService
                     );
                     $counts[$type]++;
                 }
-            }, 'card.id', 'id');
+            }, 'cards.id', 'id');
 
             return $counts;
     }

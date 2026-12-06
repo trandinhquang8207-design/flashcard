@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DailyStudyGoal;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
@@ -42,6 +43,74 @@ class DailyStudyService
         ];
     }
 
+    public function prepareGoal(
+        User $user,
+        CarbonImmutable $now,
+        string $type
+    ): ?DailyStudyGoal  {
+        if(!$user->exists || $user->getKey() === null) {
+            throw new InvalidArgumentException(
+                'A persisted user is required.'
+            );
+        }
+
+        if(!in_array($type, [
+            CardClassificationService::NEW, 
+            CardClassificationService::DUE,
+            CardClassificationService::OVERDUE,
+        ], true)) {
+            return null;
+        }
+
+        $today = $now
+            ->setTimezone(self::TIMEZONE)
+            ->toDateString();
+
+        $goal = $user->dailyStudyGoals()
+            ->where('study_date', $today)
+            ->first();
+
+        if($goal !== null){
+            return $goal;
+        }
+
+        $targets = $this->calculateAvailableTargets($user, $now);
+        
+        if(
+            $targets['target_new_cards'] === 0
+            && $targets['target_review_cards'] === 0
+        ) {
+            return null;
+        }
+
+        $targetKey = $type === CardClassificationService::NEW
+            ? 'target_new_cards'
+            : 'target_review_cards';
+
+        if($targets[$targetKey] === 0){
+            return null;
+        }
+
+        $goal = new DailyStudyGoal();
+        $goal->user_id = $user->getKey();
+        $goal->study_date = $today;
+        $goal->target_new_cards = $targets['target_new_cards'];
+        $goal->target_review_cards = $targets['target_review_cards'];
+        $goal->completed_at = null;
+        
+        return $goal;
+    }
+
+    private function calculateAvailableTargets(User $user, CarbonImmutable $now): array{
+        $counts = $this->pool->countByType($user, $now);
+
+        return $this->calculateTargets(
+            $counts[CardClassificationService::NEW],
+            $counts[CardClassificationService::DUE],
+            $counts[CardClassificationService::OVERDUE]
+        );
+    }
+
     private function buildTask(
         int $target,
         int $count
@@ -78,16 +147,7 @@ class DailyStudyService
         $reviewCount = 0;
 
         if ($goal === null) {
-            $counts = $this->pool->countByType(
-                $user,
-                $now
-            );
-
-            $targets = $this->calculateTargets(
-                $counts[CardClassificationService::NEW],
-                $counts[CardClassificationService::DUE],
-                $counts[CardClassificationService::OVERDUE]
-            );
+            $targets = $this->calculateAvailableTargets($user, $now);
         } else {
             $targets = [
                 'target_new_cards' =>
@@ -97,17 +157,11 @@ class DailyStudyService
                     $goal->target_review_cards,
             ];
 
-            $totals = $goal->dailyCardReviews()
-                ->selectRaw('task_type, COUNT(*) AS total')
-                ->groupBy('task_type')
-                ->pluck('total', 'task_type');
+            $counts = $this->getReviewCounts($goal);
 
-            $newCount = (int) $totals->get('new', 0);
+            $newCount = $counts['new'];
 
-            $reviewCount = (int) $totals->get(
-                'due_review',
-                0
-            );
+            $reviewCount = $counts['due_review'];
         }
 
         return [
@@ -129,4 +183,81 @@ class DailyStudyService
                 && $goal->completed_at !== null,
         ];
     }
+
+        private function getReviewCounts(DailyStudyGoal $goal): array {
+            $totals = $goal->dailyCardReviews()
+                ->selectRaw('task_type, COUNT(*) AS total')
+                ->groupBy('task_type')
+                ->pluck('total', 'task_type');
+
+            return [
+                'new' => (int)$totals->get('new',0),
+                'due_review' => (int)$totals->get(
+                    'due_review',
+                    0
+                ),
+            ];
+        }
+
+
+        public function hasReachedTargets(
+            int $targetNew,
+            int $targetReview,
+            int $newCount,
+            int $reviewCount
+        ): bool {
+            if(
+                min(
+                    $targetNew,
+                    $targetReview,
+                    $newCount,
+                    $reviewCount
+                ) < 0
+            ) {
+                throw new InvalidArgumentException(
+                    'Targets and counts cannot be negative.'
+                );
+            }
+            return ($targetNew > 0 || $targetReview > 0) 
+                && $newCount >= $targetNew
+                && $reviewCount >= $targetReview;
+        }
+
+        public function prepareCompletion(
+            DailyStudyGoal $goal,
+            CarbonImmutable $now
+        ): bool {
+            if(
+                !$goal->exists
+                || $goal->getKey() === null
+                || $goal->study_date?->toDateString()
+                    !== $now->setTimezone(self::TIMEZONE)
+                        ->toDateString()
+            ) {
+                throw new InvalidArgumentException(
+                    'A persisted goal for today is required.'
+                );
+            }
+
+            if($goal->completed_at !== null) {
+                return false;
+            }
+
+            $counts = $this->getReviewCounts($goal);
+
+            if(!$this->hasReachedTargets(
+                $goal->target_new_cards,
+                $goal->target_review_cards,
+                $counts['new'],
+                $counts['due_review']
+            )) {
+                return false;
+            }
+
+            $goal->completed_at = $now 
+                ->setTimezone('UTC')
+                ->format('Y-m-d H:i:s');
+
+            return true;
+        }   
 }
