@@ -88,4 +88,85 @@ class StudyCardPoolService
 
             return $counts;
     }
+
+    //Truy vấn tiến độ hợp lệ.
+    private function learnedProgressQuery(User $user, CarbonImmutable $now): Builder {
+        if(!$user->exists || $user->getKey() === null) {
+            throw new InvalidArgumentException('A persisted user is required.');
+        }
+
+        $eligibleCardIds = $this->eligibleCardsQuery((int)$user->getKey())->select('cards.id');
+        return $user->studyProgress()->getQuery()
+            ->whereIn('study_progress.card_id', $eligibleCardIds)
+            ->whereIn('study_progress.status', ['known', 'unknown'])
+            ->where('study_progress.review_count', '>', 0)
+            ->whereNotNull('study_progress.last_reviewed_at')
+            ->where('study_progress.last_reviewed_at', '<=', $now->setTimezone('UTC')->format('Y-m-d H:i:s'));
+    }
+    // phương thức đếm trạng thái ghi nhớ.
+    public function countLearnedByStatus(User $user, CarbonImmutable $now): array {
+        $totals = $this->learnedProgressQuery($user, $now)
+            ->selectRaw(
+                'study_progress.status, COUNT(*) AS total'
+            )
+            ->groupBy('study_progress.status')
+            ->pluck('total','status');
+
+        return [
+            'known' => (int)$totals->get('known', 0),
+            'unknown' => (int)$totals->get('unknown', 0),
+        ];
+    }
+
+    public function countLearnedByCategory(User $user, CarbonImmutable $now): array{
+        $rows = $this->learnedProgressQuery($user, $now)
+            ->join(
+                'cards', 'cards.id', '=', 'study_progress.card_id'
+            )
+            ->join(
+                'decks', 'decks.id', '=', 'cards.deck_id'
+            )
+            //Vẫn lấy dữ liệu nếu bộ thẻ chưa có Category
+            ->leftJoin(
+                'categories', 'categories.id', '=', 'decks.category_id'
+            )
+        
+            // Đếm thẻ theo trạng thái và chủ đề.
+            ->selectRaw(
+                'categories.id AS category_id,
+                categories.name AS category_name'
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN study_progress.status = ?
+                    THEN 1 ELSE 0 END) AS known_cards',
+                ['known']
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN study_progress.status = ?
+                    THEN 1 ELSE 0 END) AS unknown_cards',
+                ['unknown']
+            )
+            ->groupBy('categories.id', 'categories.name')
+            ->orderBy('categories.name')
+            ->orderBy('categories.id')
+            ->toBase()
+            ->get();
+    //Chuẩn hóa dữ liệu trả về
+        $categories = [];
+        
+        foreach($rows as $row) {
+            $categories[] = [
+                'category_id' => $row->category_id === null
+                    ? null
+                    : (int) $row->category_id,
+
+                'category_name' => $row->category_name
+                    ?? 'Chưa phân loại',
+                'known_cards' => (int) $row->known_cards,
+                'unknown_cards' => (int) $row->unknown_cards,
+            ];
+        }
+        return $categories;
+
+    }
 }
