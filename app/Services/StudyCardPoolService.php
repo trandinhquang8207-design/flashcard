@@ -16,17 +16,12 @@ class StudyCardPoolService
         private CardClassificationService $classifier
     ) {}
 
-    private function eligibleCardsQuery(int $userId): Builder {
+    private function eligibleCardsQuery(): Builder {
         return Card::query()
             ->select(['cards.id', 'cards.deck_id'])
-            ->whereHas('deck', function($deck) use ($userId) {
-                $deck->where(function($access) use ($userId) {
-                    $access->where('user_id', $userId)
-                        ->orWhere(function($shared) {
-                            $shared->where('visibility', 'public')
-                                ->where('status', 'published');
-                        });
-                });
+            ->whereHas('deck', function($deck) {
+                $deck->where('visibility','public')
+                    ->where('status', 'published');
             });
     } 
 
@@ -55,7 +50,7 @@ class StudyCardPoolService
             CardClassificationService::NEEDS_REVIEW,
         ], 0);
 
-        $this->eligibleCardsQuery($userId)
+        $this->eligibleCardsQuery()
             ->with([
                 'studyProgress' => fn($query) =>
                     $query->where('user_id', $userId),
@@ -95,7 +90,7 @@ class StudyCardPoolService
             throw new InvalidArgumentException('A persisted user is required.');
         }
 
-        $eligibleCardIds = $this->eligibleCardsQuery((int)$user->getKey())->select('cards.id');
+        $eligibleCardIds = $this->eligibleCardsQuery()->select('cards.id');
         return $user->studyProgress()->getQuery()
             ->whereIn('study_progress.card_id', $eligibleCardIds)
             ->whereIn('study_progress.status', ['known', 'unknown'])
