@@ -20,12 +20,12 @@ class RegisterRequest extends FormRequest
 
             'email' => [
                 'required', 'string', 'email',
-                'max:255', 'unique: users,email'
+                'max:255', 'unique:users,email'
             ],
 
             'password' => [
                 'bail', 'required', 'string',
-                'min: 8', 'comfirmed',
+                'min: 8', 'confirmed',
 
                 function($attribute, $value, $fail) {
                     if(strlen($value) > 72 || str_contains($value, "\0")) {
