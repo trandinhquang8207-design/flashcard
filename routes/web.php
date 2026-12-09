@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\StudyController;
+use App\Http\Controllers\StudyStatisticsController;
 
 Route::get('/', [HomeController::class, 'index']) ->name('home');
 
@@ -30,7 +32,24 @@ Route::middleware('guest')->group(function() {
 
 //Route yêu cầu đăng nhập
 Route::middleware('auth')->group(function () {
+
+    //Đăng xuất
     Route::post('/logout', [
         AuthController::class, 'logout'
     ])->name('logout');
+
+    //Trang học Flashcard
+    Route::get('/study/{deck}', [
+        StudyController::class, 'show'
+    ])->name('study.show');
+
+    //Đánh giá Flashcard
+    Route::post('/cards/{card}/progress', [
+        StudyController::class, 'evaluate'
+    ])->name('study.evaluate');
+
+    //Thống kê lịch sử học tập
+    Route::get('/study-progress/history', [
+        StudyStatisticsController::class, 'history'
+    ])->name('study.history');
 });
