@@ -7,4 +7,7 @@
         :viewer-name="$viewerName ?? null"
     /> 
     <x-quick-access />
+
+    <x-study-progress 
+        :dashboard="$dashboard ?? null" />
 @endsection

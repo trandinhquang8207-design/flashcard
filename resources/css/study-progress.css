@@ -1,0 +1,242 @@
+/* 1. Khung độc lập và tiêu đề. */
+
+.fc-study {
+    container: fc-study / inline-size;
+    min-width: 0;
+    margin-top: 20px;
+}
+
+.fc-study-panel {
+    display: grid;
+    gap: 14px;
+
+    min-width: 0;
+    padding: 14px;
+
+    background: var(--fc-surface);
+    color: var(--fc-text);
+
+    border: 1px solid var(--fc-border);
+    border-radius: 20px;
+
+    overflow-wrap: anywhere;
+}
+
+.fc-study-title {
+    margin: 0 0 4px;
+
+    font-style: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.fc-study-subtitle {
+    margin: 0 0 4px;
+
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.fc-study-muted {
+    margin: 0;
+
+    color: var(--fc-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* 2. Khung giới thiệu Guest và mục tiêu User */
+.fc-study-guest,
+.fc-study-goal {
+    display: grid;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 12px;
+
+    background: var(--fc-bg);
+
+    border: 1px solid var(--fc-border);
+    border-radius: 16px;
+}
+
+.fc-study-intro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.fc-study-intro > div {
+    min-width: 0;
+}
+
+.fc-study-icon {
+    display: inline-flex;
+    flex: 0 0 40px;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 40px;
+
+    border-radius: 12px;
+
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+
+    font-size: 20px;
+}
+
+/* 3.Các nhãn giới thiệu dành cho guest */
+
+.fc-study-features {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 8px;
+    padding: 0;
+}
+
+.fc-study-features li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+    padding: 10px;
+
+    background: var(--fc-surface);
+
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.fc-study-features .bi {
+    color: var(--fc-primary);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.fc-study-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.fc-study-login {
+    --bs-btn-bg: var(--fc-primary);
+    --bs-btn-border-color: var(--fc-primary);
+
+    --bs-btn-hover-bg: #004995;
+    --bs-btn-hover-border-color: #004995;
+    
+    --bs-btn-disabled-bg: var(--fc-primary);
+    --bs-btn-disabled-border-color: var(--fc-primary);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 44px;
+    max-width: 100%;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    white-space: normal;
+}
+
+.fc-study-login:focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 2px;
+}
+
+/* 4.Khung User và trạng thái dữ liệu */
+
+.fc-study-state,
+.fc-study-notice {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.fc-study-state .bi {
+    color: var(--fc-primary);
+}
+
+.fc-study-notice {
+    padding: 12px;
+
+    background: var(--fc-bg);
+
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+}
+
+.fc-study-region {
+    min-width: 0;
+    padding: 14px;
+
+    border: 1px solid var(--fc-border);
+    border-radius: 16px;
+}
+
+.fc-study-overview {
+    background: var(--fc-bg);
+    border-color: transparent;
+}
+
+/* 5. Responsive theo chiều rộng thực tế của StudyProgress */
+
+@container fc-study (min-width: 360px) {
+    .fc-study-features {
+        grid-template-columns: 
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .fc-study-features li {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+    }
+}
+
+@container fc-study (min-width: 600px) {
+    .fc-study-panel {
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .fc-study-guest,
+    .fc-study-goal {
+        padding: 16px;
+    }
+
+    .fc-study-features li {
+        flex-direction: row;
+    }
+}
+
+@container fc-study (min-width: 860px) {
+    .fc-study-goal {
+        grid-template-columns: 
+            minmax(0, 1fr),
+            minmax(0, 1fr);
+
+        align-items: center;
+    }
+    
+    .fc-study-state {
+        text-align: right;
+    }
+}
