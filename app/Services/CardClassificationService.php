@@ -77,7 +77,7 @@ class CardClassificationService
             || $nextReviewDate === null
             || $lastReviewDate > $today
             || $nextReviewDate <= $lastReviewDate
-            ||$progressDate < $lastReviewDate
+            ||$progressDate !== $lastReviewDate
         ) {
             return self::NEEDS_REVIEW;
         }

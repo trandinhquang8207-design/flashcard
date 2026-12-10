@@ -17,7 +17,7 @@ class HomeController extends Controller
         private StudyStatisticsService $statistics
     ) {}
 
-    public function index(Request $request): view {
+    public function index(Request $request): View {
 
         $user = $request->user();
 

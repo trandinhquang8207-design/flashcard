@@ -27,13 +27,13 @@
                 <span class="topbar-search-placeholder">Tìm Kiếm</span>
             </a>
         
-        @elseif(auth()->check() && Route::has('desks.index'))
+        @elseif(auth()->check() && Route::has('decks.index'))
         <!-- User: Form tìm kiếm -->
-            <form action="{{ route('home') }}"
+            <form action="{{ route('decks.index') }}"
                 method = "GET"
                 class = "topbar-search-form"
                 role = "search"
-                aria-label="Tìm kiếm";>
+                aria-label="Tìm kiếm">
                 <label for="topbar-search-input"
                     class="topbar-search">
                     <i class="bi bi-search topbar-search-icon"
@@ -43,7 +43,7 @@
                         name="q"
                         class="topbar-search-input"
                         placeholder="Tìm Kiếm"
-                        autocomple="off">
+                        autocomplete="off">
                 </label>
             </form>
         @else
@@ -64,7 +64,7 @@
             <div class="topbar-actions">
                 @if(Route::has('login'))
                     <a href="{{ route('login') }}"
-                        class="btn btn-outline-primary btn-sm topbar-login" disabled>
+                        class="btn btn-outline-primary btn-sm topbar-login">
                         <i class="bi bi-person-circle" aria-hidden="true"></i>
                         <span>Đăng nhập</span>
                     </a>

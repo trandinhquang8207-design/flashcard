@@ -25,7 +25,7 @@ class RegisterRequest extends FormRequest
 
             'password' => [
                 'bail', 'required', 'string',
-                'min: 8', 'confirmed',
+                'min:8', 'confirmed',
 
                 function($attribute, $value, $fail) {
                     if(strlen($value) > 72 || str_contains($value, "\0")) {

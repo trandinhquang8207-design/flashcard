@@ -15,9 +15,9 @@
         @csrf
 
         <label>Email</label>
-        <input type="email" name="email" value="{{ old('email') }}" required>
+        <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required>
         <label>Mật khẩu</label>
-        <input type="password" name="password" required>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
         
         <button type="submit">Đăng nhập</button>
     </form>

@@ -215,24 +215,15 @@
                 </div>
 
 
-                {{-- FE-06.4.3: bổ sung nhiệm vụ chi tiết tại vùng mục tiêu. --}}
-
+                {{-- Daily Tasks --}}
+                <x-daily-tasks :daily="$daily" />
 
                 {{-- 6. Tổng quan học tập --}}
 
-                <div class="fc-study-region fc-study-overview">
-
-                    <h3 class="fc-study-subtitle">
-                        Tổng quan học tập
-                    </h3>
-
-                    <p class="fc-study-muted">
-                        Các chỉ số chi tiết sẽ được bổ sung ở bước tiếp theo.
-                    </p>
-
-                </div>
-
-
+                <x-study-overview
+                    :daily="$daily"
+                    :overview="$overview" />
+                    
                 {{-- 7. Lịch sử học tập --}}
 
                 <div class="fc-study-region">

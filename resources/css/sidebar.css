@@ -108,7 +108,7 @@
         }
 
         .app-sidebar:hover .sidebar-label,
-        .app-sidebar:has(:focus-visible) {
+        .app-sidebar:has(:focus-visible) .sidebar-label {
             display: block;
         }
     }
@@ -179,7 +179,7 @@
 }
 
 /* 9.Hỗ trợ giảm chuyển động */
-@media (prefers-reduced-data: reduce) {
+@media (prefers-reduced-motion: reduce) {
     .app-sidebar {
         transition: none;
     }

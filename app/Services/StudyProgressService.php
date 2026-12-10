@@ -71,7 +71,7 @@ class StudyProgressService
             ->setTimezone('UTC')
             ->format('Y-m-d H:i:s');
 
-        $preparedProgress = $progress == null
+        $preparedProgress = $progress === null
             ? new StudyProgress()
             : clone $progress;
 
