@@ -9,7 +9,7 @@
     [
         'label' => 'Lộ trình IT',
         'icon' => 'bi-diagram-3',
-        'route' => null,
+        'route' => 'roadmap.index',
     ],
     [
         'label' => 'Flashcard',
