@@ -1,4 +1,3 @@
-
 @php
     $isGuest = auth()->guest();
     $menuItems = config('flashcard_navigation', []);

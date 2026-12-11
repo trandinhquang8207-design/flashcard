@@ -12,8 +12,8 @@
         'roadmap' => [
             'label' => 'Lộ trình IT',
             'icon' => 'bi-diagram-3',
-            'route' => null,
-            'active' => [],
+            'route' => 'roadmap.index',
+            'active' => ['roadmap.index'],
             'guest' => true,
             'description' => 'Học theo lộ trình',
         ],
