@@ -154,68 +154,6 @@
 
                 {{-- 5. Mục tiêu hôm nay --}}
 
-                <div class="fc-study-goal">
-
-                    <div class="fc-study-intro">
-
-                        <span class="fc-study-icon"
-                              aria-hidden="true">
-
-                            <i class="bi bi-bullseye"></i>
-
-                        </span>
-
-                        <div>
-
-                            <h3 class="fc-study-subtitle">
-                                Mục tiêu hôm nay
-                            </h3>
-
-                            <p class="fc-study-muted">
-
-                                Ngày học:
-
-                                <time datetime="{{ $daily['study_date'] }}">
-                                    {{ $daily['study_date'] }}
-                                </time>
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <p class="fc-study-state">
-
-                        @if ($daily['is_completed'])
-
-                            <i class="bi bi-check-circle"
-                               aria-hidden="true"></i>
-
-                            Đã hoàn thành mục tiêu hôm nay.
-
-                        @elseif (!$daily['new_cards']['is_applicable']
-                            && !$daily['review_cards']['is_applicable'])
-
-                            Không có nhiệm vụ áp dụng hôm nay.
-
-                        @elseif (!$daily['has_goal'])
-
-                            Mục tiêu dự kiến — chưa chốt mục tiêu ngày.
-
-                        @else
-
-                            Hoàn thành nhiệm vụ để duy trì chuỗi học tập.
-
-                        @endif
-
-                    </p>
-
-                </div>
-
-
-                {{-- Daily Tasks --}}
                 <x-daily-tasks :daily="$daily" />
 
                 {{-- 6. Tổng quan học tập --}}

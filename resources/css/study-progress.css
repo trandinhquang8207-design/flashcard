@@ -296,9 +296,9 @@
 .fc-study-task-count {
     margin: 0;
 
-    color: var(--fc-primary);
+    color: var(--fc-task-text, var(--fc-primary));
 
-    font-size: 16px;
+    font-size: 22px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -310,7 +310,7 @@
 /* 6.3 Thanh tiến độ  */
 
 .fc-study-task-progress {
-    --fc-task-fill: var(--fc-primary);
+    --fc-task-fill: var(--fc-task-color, var(--fc-primary));
     
     display: block;
     appearance: none;
@@ -359,6 +359,51 @@
         grid-template-columns: 
             repeat(2, minmax(0, 1fr));
     }
+}
+
+/* 6.6. Header, màu nhiệm vụ và nút học */
+.fc-study-task-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.fc-study-task-new {
+    --fc-task-color: #3682ce;
+    --fc-task-text: var(--fc-primary);
+}
+
+.fc-study-task-review {
+    --fc-task-color: #8b75cb;
+    --fc-task-text: #6852a0;
+}
+
+.fc-study-task-review .fc-study-icon {
+    background: #eee9f8;
+    color: var(--fc-task-text);
+}
+
+.fc-study-task-action {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    margin-top: auto;
+    min-width: 0;
+}
+
+.fc-study-task-button {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.fc-study-task-day-state {
+    margin: 0;
 }
 
 /* Overview */
