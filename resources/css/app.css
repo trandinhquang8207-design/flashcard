@@ -8,6 +8,7 @@
 @import "./welcome-banner.css";
 @import "./quick-access.css";
 @import "./study-progress.css";
+@import "./roadmap.css";
 
 body {
     margin: 0;

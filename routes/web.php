@@ -7,6 +7,7 @@ use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyStatisticsController;
 
 Route::get('/', [HomeController::class, 'index']) ->name('home');
+Route::view('/roadmap', 'roadmap.index')->name('roadmap.index');
 
 //Route dành cho người chưa đăng nhập 
 Route::middleware('guest')->group(function() {
