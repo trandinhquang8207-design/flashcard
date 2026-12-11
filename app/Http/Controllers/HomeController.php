@@ -39,10 +39,6 @@ class HomeController extends Controller
             'streak' => $this->streak->getForUser($user, $now),
 
             'overview' => $this->statistics->getForUser($user, $now),
-
-            'history' => $this->statistics->getHistory($user, $now, '7_days'),
-
-            'categories' => $this->statistics->getCategoryProgress($user, $now),
         ];
 
         return view('home', [

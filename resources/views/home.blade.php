@@ -8,6 +8,8 @@
     /> 
     <x-quick-access />
 
-    <x-study-progress 
-        :dashboard="$dashboard ?? null" />
+    @auth
+        <x-study-progress 
+            :dashboard="$dashboard ?? null" />
+    @endauth
 @endsection

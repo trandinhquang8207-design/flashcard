@@ -1,127 +1,102 @@
-@props(['daily' => null, 'overview' => null])
+@props(['overview' => null])
 
 @auth
     @php
-        // Đếm nhiệm vụ từ các trạng thái Backend, không cập nhật nghiệp vụ.
-        $applicableTasks = 0;
-        $completedTasks = 0;
-        $hasGoal = $daily['has_goal'] ?? null;
-        $dayCompleted = $daily['is_completed'] ?? null;
-        $validDaily = is_array($daily)
-            && is_bool($hasGoal) && is_bool($dayCompleted);
+        // Chỉ đọc thống kê hiện trạng do StudyStatisticsService cung cấp.
+        $learned = $overview['learned_cards'] ?? null;
+        $known = $overview['known_cards'] ?? null;
+        $unknown = $overview['unknown_cards'] ?? null;
+        $rate = $overview['remembered_rate'] ?? null;
 
-        foreach (['new_cards', 'review_cards'] as $key) {
-            $task = $daily[$key] ?? null;
-            $target = $task['target'] ?? null;
-            $completed = $task['completed'] ?? null;
-            $actual = $task['actual_count'] ?? null;
-            $applicable = $task['is_applicable'] ?? null;
-            $done = $task['is_completed'] ?? null;
+        $validCounts = is_array($overview)
+            && is_int($learned) && $learned >= 0
+            && is_int($known) && $known >= 0
+            && is_int($unknown) && $unknown >= 0
+            && $known <= $learned
+            && $unknown === $learned - $known;
 
-            if (!is_array($task)
-                || !is_int($target) || $target < 0
-                || !is_int($actual) || $actual < 0
-                || !is_int($completed) || $completed !== min($actual, $target)
-                || !is_bool($applicable) || $applicable !== ($target > 0)
-                || !is_bool($done) || $done !== ($applicable && $completed === $target)) {
-                $validDaily = false;
-                break;
-            }
+        $validRate = (is_int($rate) || is_float($rate))
+            && is_finite((float) $rate)
+            && $rate >= 0 && $rate <= 100;
 
-            if ($applicable) {
-                $applicableTasks++;
-                if ($done) {
-                    $completedTasks++;
-                }
-            }
-        }
+        // Kho rỗng có tỷ lệ 0% theo hợp đồng Backend.
+        $validOverview = $validCounts && $validRate
+            && ($learned !== 0 || (float) $rate === 0.0);
 
-        // Kiểm tra sự nhất quán với trạng thái ngày chính thức.
-        $allDone = $applicableTasks > 0 && $completedTasks === $applicableTasks;
-        $validDaily = $validDaily
-            && $dayCompleted === ($hasGoal && $allDone)
-            && (!$allDone || $hasGoal);
-
-        $percent = $validDaily && $applicableTasks > 0
-            ? (int) floor(100 * $completedTasks / $applicableTasks)
-            : null;
-
-        // Nhãn tĩnh; giá trị lấy từ overview của Backend.
         $metrics = [
-            'learned_cards' => ['label' => 'Thẻ đã học', 'icon' => 'bi-collection'],
-            'known_cards' => ['label' => 'Thẻ đã nhớ', 'icon' => 'bi-check-circle'],
-            'due_cards' => ['label' => 'Thẻ đến hạn', 'icon' => 'bi-clock'],
-            'completed_days' => ['label' => 'Ngày hoàn thành', 'icon' => 'bi-calendar-check'],
+            ['label' => 'Đã học', 'icon' => 'bi-collection', 'value' => $learned, 'class' => 'fc-study-metric-learned'],
+            ['label' => 'Đã thuộc', 'icon' => 'bi-check-circle', 'value' => $known, 'class' => 'fc-study-metric-known'],
+            ['label' => 'Chưa thuộc', 'icon' => 'bi-circle', 'value' => $unknown, 'class' => 'fc-study-metric-unknown'],
         ];
+
+        // Chỉ định dạng phần trăm, không tính lại công thức ghi nhớ.
+        $ringValue = $validOverview ? number_format($rate, 2, '.', '') : null;
+        $rateLabel = $validOverview
+            ? rtrim(rtrim(number_format($rate, 2, ',', '.'), '0'), ',') . '%'
+            : '—';
     @endphp
 
-    <section class="fc-study-region fc-study-overview"
-             aria-labelledby="fc-study-overview-title">
-        <h3 id="fc-study-overview-title" class="fc-study-subtitle">
-            Tổng quan học tập
-        </h3>
+    <section class="fc-study-region fc-study-overview" aria-labelledby="fc-study-overview-title">
+        <header class="fc-study-overview-header">
+            <h3 id="fc-study-overview-title" class="fc-study-subtitle">
+                Tổng quan tiến độ ghi nhớ
+            </h3>
+
+            @if (Route::has('study.history.page'))
+                <a href="{{ route('study.history.page') }}"
+                   class="btn btn-outline-primary btn-sm fc-study-overview-link">
+                    Xem chi tiết <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            @else
+                <div class="fc-study-overview-action">
+                    <button type="button" class="btn btn-outline-primary btn-sm fc-study-overview-link" disabled>
+                        Xem chi tiết <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </button>
+                    <span class="fc-study-muted">Trang lịch sử chưa khả dụng.</span>
+                </div>
+            @endif
+        </header>
 
         <div class="fc-study-overview-layout">
-            <div class="fc-study-overview-goal">
-                <div class="fc-study-overview-ring {{ $validDaily && $dayCompleted ? 'fc-study-overview-ring-done' : '' }}">
-                    <svg viewBox="0 0 110 110" aria-hidden="true" focusable="false">
-                        <circle class="fc-study-overview-track"
-                                cx="55" cy="55" r="44" />
-                        @if ($percent !== null && $percent > 0)
-                            <circle class="fc-study-overview-fill"
-                                    cx="55" cy="55" r="44" pathLength="100"
-                                    stroke-dasharray="{{ $percent }} 100"
-                                    transform="rotate(-90 55 55)" />
-                        @endif
-                    </svg>
-                    <div class="fc-study-overview-ring-label">
-                        <strong>{{ $percent === null ? '—' : $percent . '%' }}</strong>
-                        <span>mục tiêu</span>
-                    </div>
-                </div>
-
-                <div class="fc-study-overview-goal-text">
-                    @if (!$validDaily)
-                        <strong>Chưa có dữ liệu mục tiêu hợp lệ</strong>
-                        <p class="fc-study-muted">Vui lòng tải lại trang.</p>
-                    @elseif ($applicableTasks === 0)
-                        <strong>Không có nhiệm vụ áp dụng</strong>
-                        <p class="fc-study-muted">Không tính tỷ lệ hoàn thành hôm nay.</p>
-                    @else
-                        <strong>Đã xong {{ $completedTasks }}/{{ $applicableTasks }} nhiệm vụ</strong>
-                        <p class="fc-study-muted">
-                            @if ($dayCompleted)
-                                Đã hoàn thành mục tiêu hôm nay.
-                            @elseif (!$hasGoal)
-                                Mục tiêu dự kiến — chưa chốt.
-                            @else
-                                Tiến độ nhiệm vụ hôm nay.
-                            @endif
-                        </p>
+            <div class="fc-study-overview-ring">
+                <svg viewBox="0 0 110 110" aria-hidden="true" focusable="false">
+                    <circle class="fc-study-overview-track" cx="55" cy="55" r="44" />
+                    @if ($validOverview && $rate > 0)
+                        <circle class="fc-study-overview-fill"
+                                cx="55" cy="55" r="44" pathLength="100"
+                                stroke-dasharray="{{ $ringValue }} 100"
+                                transform="rotate(-90 55 55)" />
                     @endif
+                </svg>
+                <div class="fc-study-overview-ring-label">
+                    <strong>{{ $rateLabel }}</strong>
+                    <span>Ghi nhớ</span>
                 </div>
             </div>
 
-            <div class="fc-study-overview-details">
-                <p class="fc-study-muted">Thống kê hiện tại và tích lũy</p>
-                <dl class="fc-study-overview-metrics">
-                    @foreach ($metrics as $key => $metric)
-                        @php
-                            $value = $overview[$key] ?? null;
-                            $validValue = is_int($value) && $value >= 0;
-                        @endphp
-                        <div class="fc-study-overview-metric">
-                            <dt>
-                                <span class="fc-study-icon" aria-hidden="true">
-                                    <i class="bi {{ $metric['icon'] }}"></i>
-                                </span>
-                                <span>{{ $metric['label'] }}</span>
-                            </dt>
-                            <dd>{{ $validValue ? number_format($value, 0, ',', '.') : '—' }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </div>
+            <dl class="fc-study-overview-metrics">
+                @foreach ($metrics as $metric)
+                    <div class="fc-study-overview-metric {{ $metric['class'] }}">
+                        <dt>
+                            <span class="fc-study-icon" aria-hidden="true">
+                                <i class="bi {{ $metric['icon'] }}"></i>
+                            </span>
+                            <span>{{ $metric['label'] }}</span>
+                        </dt>
+                        <dd>{{ $validOverview ? number_format($metric['value'], 0, ',', '.') : '—' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
         </div>
+
+        <p class="fc-study-muted fc-study-overview-note">
+            @if (!$validOverview)
+                Chưa nhận được dữ liệu ghi nhớ hợp lệ. Vui lòng tải lại trang.
+            @elseif ($learned === 0)
+                Chưa có thẻ đã học.
+            @else
+                Tỷ lệ thẻ đã thuộc trong số thẻ đã học hiện tại.
+            @endif
+        </p>
     </section>
 @endauth

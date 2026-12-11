@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyStatisticsController;
+use App\Http\Controllers\StudyHistoryPageController;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
@@ -58,5 +59,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/study-progress/history', [
         StudyStatisticsController::class, 'history'
     ])->name('study.history');
+
+    // Lịch sử học tập
+    Route::get('/learning-history', StudyHistoryPageController::class)
+        ->name('study.history.page');
 
 });

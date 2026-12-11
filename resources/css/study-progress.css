@@ -406,19 +406,66 @@
     margin: 0;
 }
 
-/* Overview */
-.fc-study-overview-ring {
-    position: relative;
+/* 7. Study Overview — quan tiến độ ghi nhớ */
 
-    flex: 0 0 96px;
-    width: 96px;
-    height: 96px;
-
-    --fc-overview-fill: var(--fc-primary);
+.fc-study-overview {
+    display: grid;
+    gap: 14px;
+    background: var(--fc-surface);
+    border-color: var(--fc-border);
 }
 
-.fc-study-overview-ring-done {
-    --fc-overview-fill: #15803d;
+.fc-study-overview-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px 12px;
+    min-width: 0;
+}
+
+.fc-study-overview-header .fc-study-subtitle {
+    margin: 0;
+}
+
+.fc-study-overview-action {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fc-study-overview-link {
+    min-height: 44px;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: normal;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fc-study-overview-link[href]:focus-visible {
+    outline: 2px solid var(--fc-primary);
+    outline-offset: 2px;
+}
+
+.fc-study-overview-layout {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    align-items: center;
+}
+
+.fc-study-overview-ring {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    max-width: 100%;
+    margin-inline: auto;
 }
 
 .fc-study-overview-ring svg {
@@ -427,69 +474,69 @@
     height: 100%;
 }
 
-.fc-study-overview-track {
-    stroke: var(--fc-border);
-}
-
 .fc-study-overview-track,
 .fc-study-overview-fill {
     fill: none;
     stroke-width: 9;
 }
 
+.fc-study-overview-track {
+    stroke: var(--fc-border);
+}
+
 .fc-study-overview-fill {
-    stroke: var(--fc-overview-fill);
+    stroke: #3682ce;
     stroke-linecap: round;
 }
 
 .fc-study-overview-ring-label {
     position: absolute;
     inset: 0;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     line-height: 1.3;
+    font-variant-numeric: tabular-nums;
 }
 
-.fc-study-overview-layout {
-    display: grid;
-    gap: 16px;
-    min-width: 0;
+.fc-study-overview-ring-label strong {
+    font-size: 19px;
+    color: var(--fc-primary);
+    font-weight: 700;
 }
 
-.fc-study-overview-goal {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
+.fc-study-overview-ring-label span {
+    font-size: 12px;
+    color: var(--fc-muted);
 }
 
-.fc-study-overview-goal-text {
-    min-width: 0;
-}
-
-.fc-study-overview-details {
-    min-width: 0;
-    padding-top: 14px;
-    border-top: 1px solid var(--fc-border);
-}
-
-/* Responsive cho bốn chỉ số */
 .fc-study-overview-metrics {
     display: grid;
-
-    grid-template-columns: 
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    margin: 10px 0 0;
+    margin: 0;
+    min-width: 0;
 }
 
 .fc-study-overview-metric {
     min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--fc-border);
+    border-radius: 12px;
+    background: var(--fc-bg);
+    --fc-metric-color: var(--fc-primary);
+    --fc-metric-soft: var(--fc-primary-soft);
+}
+
+.fc-study-metric-known {
+    --fc-metric-color: #15803d;
+    --fc-metric-soft: #e7f5eb;
+}
+
+.fc-study-metric-unknown {
+    --fc-metric-color: #b45309;
+    --fc-metric-soft: #fff1df;
 }
 
 .fc-study-overview-metric dt {
@@ -497,8 +544,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--fc-muted);
 }
@@ -508,40 +554,44 @@
 }
 
 .fc-study-overview-metric .fc-study-icon {
-    flex-basis: 32px;
+    flex: 0 0 32px;
+    width: 32px;
     height: 32px;
     font-size: 16px;
+    color: var(--fc-metric-color);
+    background: var(--fc-metric-soft);
 }
 
 .fc-study-overview-metric dd {
-    margin: 2px 0 0 40px;
-
-    font-size: 17px;
+    margin: 6px 0 0;
+    font-size: 22px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    color: var(--fc-metric-color);
+    overflow-wrap: anywhere;
 }
 
-/* Responsive: điện thoại */
-@container fc-study (min-width: 600px) {
+@container fc-study (min-width: 360px) {
     .fc-study-overview-metrics {
-        grid-template-columns: 
-            repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .fc-study-overview-metric dt {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
     }
 }
 
-/* Responsive: rộng, 4 chỉ số động nằm trên cùng 1 hàng. */
-@container fc-study (min-width: 1000px) {
+@container fc-study (min-width: 600px) {
     .fc-study-overview-layout {
-        grid-template-columns: 
-            minmax(0, 260px)
-            minmax(0, 1fr);
-
-            align-items: center;
+        grid-template-columns: minmax(0, 110px) minmax(0, 1fr);
     }
+}
 
-    .fc-study-overview-details {
-        padding: 0 0 0 16px;
-        border-top: 0;
-        border-left: 1px solid var(--fc-border);
+@container fc-study (min-width: 860px) {
+    .fc-study-overview-metric dt {
+        flex-direction: row;
+        align-items: center;
     }
 }

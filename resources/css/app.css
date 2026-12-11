@@ -9,6 +9,7 @@
 @import "./quick-access.css";
 @import "./study-progress.css";
 @import "./roadmap.css";
+@import "./study-history.css";
 
 body {
     margin: 0;
