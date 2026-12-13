@@ -1,67 +1,81 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyStatisticsController;
 use App\Http\Controllers\StudyHistoryPageController;
 
+
+// 1. Trang chủ dùng chung.
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-// Route dành cho người chưa đăng nhập
+
+// 2. Chức năng dành cho Guest.
 Route::middleware('guest')->group(function () {
 
+    // Hiển thị trang đăng nhập.
     Route::get('/login', [
         AuthController::class, 'showLogin'
     ])->name('login');
 
+    // Xử lý đăng nhập.
     Route::post('/login', [
         AuthController::class, 'login'
     ])->middleware('throttle:5,1')
         ->name('login.store');
 
+    // Hiển thị trang đăng ký.
     Route::get('/register', [
         AuthController::class, 'showRegister'
     ])->name('register');
 
+    // Xử lý đăng ký.
     Route::post('/register', [
         AuthController::class, 'register'
     ])->middleware('throttle:5,1')
         ->name('register.store');
-
 });
 
-// Route yêu cầu đăng nhập
+
+// 3. Chức năng yêu cầu đăng nhập.
 Route::middleware('auth')->group(function () {
 
-    // Lộ trình IT
-    Route::view('/roadmap', 'roadmap.index')
-        ->name('roadmap.index');
-
-    // Đăng xuất
+    // 3.1. Đăng xuất dành cho cả User và Admin.
     Route::post('/logout', [
         AuthController::class, 'logout'
     ])->name('logout');
 
-    // Trang học Flashcard
-    Route::get('/study/{deck}', [
-        StudyController::class, 'show'
-    ])->name('study.show');
 
-    // Đánh giá Flashcard
-    Route::post('/cards/{card}/progress', [
-        StudyController::class, 'evaluate'
-    ])->name('study.evaluate');
+    // 3.2. Nhóm chức năng học tập dành riêng cho User.
+    Route::middleware('can:learn')->group(function () {
 
-    // Thống kê lịch sử học tập
-    Route::get('/study-progress/history', [
-        StudyStatisticsController::class, 'history'
-    ])->name('study.history');
+        // Trang Lộ trình IT.
+        Route::view('/roadmap', 'roadmap.index')
+            ->name('roadmap.index');
 
-    // Lịch sử học tập
-    Route::get('/learning-history', StudyHistoryPageController::class)
-        ->name('study.history.page');
+        // Trang học Flashcard.
+        Route::get('/study/{deck}', [
+            StudyController::class, 'show'
+        ])->name('study.show');
 
+        // Ghi nhận kết quả đánh giá Flashcard.
+        Route::post('/cards/{card}/progress', [
+            StudyController::class, 'evaluate'
+        ])->name('study.evaluate');
+
+        // API thống kê lịch sử học tập.
+        Route::get('/study-progress/history', [
+            StudyStatisticsController::class, 'history'
+        ])->name('study.history');
+
+        // Trang Lịch sử học tập.
+        Route::get(
+            '/learning-history',
+            StudyHistoryPageController::class
+        )->name('study.history.page');
+    });
 });

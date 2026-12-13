@@ -40,7 +40,7 @@
                             <span>{{ $rateLabel }}</span>
                         </div>
                         @if($valid)
-                            <progress class="fc-history-progress" value="{{ $rate }}" max="100"
+                            <progress class="fc-history-category-progress" value="{{ $rate }}" max="100"
                                 aria-label="Tỷ lệ ghi nhớ {{ $label }}">{{ $rateLabel }}</progress>
                         @else  
                             <p class="fc-history-note">Dữ liệu chủ đề không hợp lệ.</p>

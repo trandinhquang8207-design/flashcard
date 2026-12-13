@@ -23,11 +23,30 @@
         $validOverview = $validCounts && $validRate
             && ($learned !== 0 || (float) $rate === 0.0);
 
+        
+        // Cấu hình các chỉ số và màu bổ sung.
+        // Chỉ số Đã học sử dụng màu mặc định của card.
         $metrics = [
-            ['label' => 'Đã học', 'icon' => 'bi-collection', 'value' => $learned, 'class' => 'fc-study-metric-learned'],
-            ['label' => 'Đã thuộc', 'icon' => 'bi-check-circle', 'value' => $known, 'class' => 'fc-study-metric-known'],
-            ['label' => 'Chưa thuộc', 'icon' => 'bi-circle', 'value' => $unknown, 'class' => 'fc-study-metric-unknown'],
+            [
+                'label' => 'Đã học',
+                'icon' => 'bi-collection',
+                'value' => $learned,
+                'class' => '',
+            ],
+            [
+                'label' => 'Đã thuộc',
+                'icon' => 'bi-check-circle',
+                'value' => $known,
+                'class' => 'fc-study-metric-known',
+            ],
+            [
+                'label' => 'Chưa thuộc',
+                'icon' => 'bi-circle',
+                'value' => $unknown,
+                'class' => 'fc-study-metric-unknown',
+            ],
         ];
+
 
         // Chỉ định dạng phần trăm, không tính lại công thức ghi nhớ.
         $ringValue = $validOverview ? number_format($rate, 2, '.', '') : null;
@@ -89,7 +108,7 @@
             </dl>
         </div>
 
-        <p class="fc-study-muted fc-study-overview-note">
+        <p class="fc-study-muted">
             @if (!$validOverview)
                 Chưa nhận được dữ liệu ghi nhớ hợp lệ. Vui lòng tải lại trang.
             @elseif ($learned === 0)

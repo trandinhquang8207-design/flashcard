@@ -6,11 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StudyEvaluationRequest extends FormRequest
 {
+    // Chỉ User được gửi kết quả đánh giá Flashcard.
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->can('learn') ?? false;
     }
 
+    // Kiểm tra kết quả và ngày học
     public function rules(): array
     {
         return [

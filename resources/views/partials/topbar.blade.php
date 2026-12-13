@@ -27,7 +27,11 @@
                 <span class="topbar-search-placeholder">Tìm Kiếm</span>
             </a>
         
-        @elseif(auth()->check() && Route::has('decks.index'))
+        @elseif(
+            auth()->check() 
+            && config('flashcard_navigation.flashcards.search_enabled', false) === true
+            && Route::has('decks.index')
+        )
         <!-- User: Form tìm kiếm -->
             <form action="{{ route('decks.index') }}"
                 method = "GET"
