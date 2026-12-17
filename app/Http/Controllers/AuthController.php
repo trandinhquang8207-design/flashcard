@@ -21,18 +21,30 @@ class AuthController extends Controller
     }
 
     public function login(LoginRequest $request): RedirectResponse {
+       //Lấy thông tin đăng nhập đã được validation
         $credentials = $request->safe()->only([
             'email', 'password',
         ]);
 
+        //Kiểm tra email và mật khẩu
         if(!Auth::guard('web')->attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => 'Email hoặc mật khẩu không đúng.',
             ]);
         }
 
+        //Tạo session ID mới sau khi đăng nhập để chống Session fixation.
         $request->session()->regenerate();
 
+        //Admin luôn về giao diện quản trị.
+        // không chuyển đến URL học tập đã lưu trước đó.
+        if($request->user()->role === 'admin') {
+            $request->session()->forget('url.intended');
+            return Redirect::route('home');
+        }
+
+        //User tiếp tục đến với trang đã yêu cầu
+        //hoặc quay về trang chủ
         return Redirect::intended(route('home'));
     }
 

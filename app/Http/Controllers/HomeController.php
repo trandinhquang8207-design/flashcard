@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Services\DailyStudyService;
 use App\Services\StreakService;
 use App\Services\StudyStatisticsService;
+
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class HomeController extends Controller
 {
@@ -29,6 +31,14 @@ class HomeController extends Controller
             ]);
         }
 
+        //Admin thì sử dụng giao diện riêng
+        if($user->role === 'admin') {
+            return view('admin.index');
+        }
+
+        //Kiểm tra quyền truy cập Trang chủ học tập.
+        Gate::authorize('learn');
+
         //Xác định thời gian
         $now = CarbonImmutable::now('UTC');
 
@@ -41,6 +51,7 @@ class HomeController extends Controller
             'overview' => $this->statistics->getForUser($user, $now),
         ];
 
+        //Truyền dữ liệu sang trang chủ user.
         return view('home', [
             'viewerName' => $user->name,
             'dashboard' => $dashboard,

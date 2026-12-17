@@ -10,6 +10,7 @@
 @import "./study-progress.css";
 @import "./roadmap.css";
 @import "./study-history.css";
+@import "./decks.css";
 
 body {
     margin: 0;

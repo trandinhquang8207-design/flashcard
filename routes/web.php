@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\DeckController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyStatisticsController;
@@ -56,6 +57,10 @@ Route::middleware('auth')->group(function () {
         // Trang Lộ trình IT.
         Route::view('/roadmap', 'roadmap.index')
             ->name('roadmap.index');
+
+        //Kho Flashcard 
+        Route::get('/decks', [DeckController::class, 'index'])
+            ->name('decks.index');
 
         // Trang học Flashcard.
         Route::get('/study/{deck}', [

@@ -1,0 +1,104 @@
+/* 1. Bố cục chung trang Flashcard */
+.fc-catalog {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+
+/* 2. Khung nội dung */
+.fc-catalog .fc-box {
+    padding: 1rem;
+
+    border: 1px solid var(--fc-border);
+    border-radius: var(--fc-radius);
+
+    background: var(--fc-surface);
+}
+
+/* Cho phép ô tìm kiếm thu nhỏ trên điện thoại */
+.fc-catalog input[type="search"] {
+    min-width: 0;
+}
+
+/* Tránh topbar che nội dung khi di chuyển tới danh sách */
+.fc-catalog #bo-the {
+    scroll-margin-top: 8rem;
+}
+
+/* 3.Lưới danh mục và bộ thẻ */
+.fc-catalog .fc-topics,
+.fc-catalog .fc-decks {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+/* 4. Card danh mục kiến thức */
+.fc-catalog .fc-topic {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    color: var(--fc-text);
+    text-decoration: none;
+}
+
+/* Khi di chuột, sử dụng bàn phím hoặc đang chọn */
+.fc-catalog .fc-topic:hover,
+.fc-catalog .fc-topic:focus-visible,
+.fc-catalog .fc-topic[aria-current] {
+    border-color: var(--fc-primary);
+}
+
+/* 5. Biểu tượng và nhãn danh mục */
+.fc-catalog .fc-topic > i,
+.fc-catalog .fc-tag {
+    align-self: flex-start;
+    max-width: 100%;
+
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.6rem;
+
+    color: var(--fc-primary);
+    background: var(--fc-primary-soft);
+}
+
+/* Kích thước biểu tượng danh mục */
+.fc-catalog .fc-topic > i {
+    font-size: 1.25rem;
+}
+
+/* Số lượng bộ thẻ và mũi tên */
+.fc-catalog .fc-topic > span:last-child {
+    color: var(--fc-primary);
+}
+
+/* 6. Trạng thái không có dữ liệu */
+.fc-catalog .fc-topics > p,
+.fc-catalog .fc-decks > div {
+    grid-column: 1 / -1;
+}
+
+/* 7.Responsive Desktop */
+@media (min-width: 992px) {
+    .fc-catalog .fc-topics {
+        grid-template-columns: 
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* 8. Responsive Mobile */
+@media (max-width: 575.98px) {
+    .fc-catalog .fc-box {
+        padding: 0.75rem;
+    }
+
+    .fc-catalog .fc-topics {
+        gap: 0.625rem;
+    }
+
+    .fc-catalog .fc-decks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
