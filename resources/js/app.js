@@ -8,6 +8,7 @@ import $ from 'jquery';
 
 // Khởi tạo biểu đồ và bộ lọc lịch sử học tập
 import './study-progress';
+import './review';
 
 // Cho phép sử dụng trong các module giao diện
 window.bootstrap = bootstrap;
