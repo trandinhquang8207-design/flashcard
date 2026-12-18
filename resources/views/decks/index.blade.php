@@ -218,13 +218,12 @@
 
             @empty
 
-                {{-- Xử lý trường hợp không có dữ liệu --}}
+                {{-- Xử lý trường hợp danh sách bộ thẻ trống --}}
                 <div class="fc-box text-center">
 
                     @if (
                         $keyword !== ''
                         || $categoryId !== null
-                        || $decks->currentPage() > 1
                     )
 
                         Không tìm thấy bộ thẻ phù hợp.
@@ -243,6 +242,29 @@
 
             @endforelse
 
+        </div>
+
+
+        <div class="d-flex flex-wrap gap-2
+                    justify-content-between mb-3 small">
+            <span class="text-secondary">
+                @if($decks->total() > 0)
+                    Hiển thị
+                    {{ $decks->firstItem() }}-{{ $decks->lastItem() }}
+                    trong {{ $decks->total() }} bộ thẻ
+                
+                @else
+                    0 bộ thẻ
+                @endif
+            </span>
+
+            <!-- Chỉ hiển thị khi người dùng đang tìm kiếm hoặc lọc -->
+            @if($keyword !== '' || $categoryId !== null)
+                <a href="{{ route('decks.index') }}">
+                    Xóa tất cả bộ lọc
+                </a>
+            @endif
+            
         </div>
 
 

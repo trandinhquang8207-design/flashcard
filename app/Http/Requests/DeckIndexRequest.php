@@ -35,11 +35,12 @@ class DeckIndexRequest extends FormRequest
                 'exists:categories,id',
             ],
 
-            //Số trang phải là số nguyên dương.
+            //Kiểm tra số trang và giá trị đầu vào.
             'page' => [
                 'sometimes',
                 'integer',
                 'min:1',
+                'max:2147483647'
             ],
         ];
     }

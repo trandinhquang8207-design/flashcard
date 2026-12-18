@@ -6,10 +6,11 @@ use App\Http\Requests\DeckIndexRequest;
 use App\Models\Category;
 use App\Models\Deck;
 use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class DeckController extends Controller
 {
-    public function index(DeckIndexRequest $request): View {
+    public function index(DeckIndexRequest $request): View|RedirectResponse {
         // Lấy dữ liệu đã vượt qua validation.
         $filters = $request->validated();
 
@@ -42,12 +43,35 @@ class DeckController extends Controller
         // Tìm kiếm theo tên hoặc mô tả.
         // Nhóm 2 điều kiện OR để không bỏ qua giới hạn kho học
         if($keyword !== '') {
-            $query->whereAny(
-                ['title','description'],
-                'like',
-                "%($keyword)%"
+            
+            //Xử lý những ký tự đặc biệt của LIKE
+            $term = strtr($keyword, [
+                '!' => '!!',
+                '%' => '!%',
+                '_' => '!_',
+            ]);
+
+            // Tìm từ khóa đặc biệt
+            $pattern = '%' .$term .'%';
+
+            //Sử dụng tham số ràng buộc.
+            // Nhóm OR để giữ nguyên điều kiện kho học.
+            $query->whereRaw(
+                "(title LIKE ? ESCAPE '!' 
+                    OR description LIKE ? ESCAPE '!')",
+                [$pattern, $pattern]
             );
         }
+
+        // Chuẩn bị các tham số cần giữ khi phân trang.
+        $params = array_filter(
+            [
+                'q' =>  $keyword,
+                'category' => $categoryId,
+            ],
+            fn($value) => 
+                $value !== null &&  $value !== ''
+        );
         
         //Sắp xếp và phân trang.
         //Giữ bộ lọc khi người dùng chuyển trang.
@@ -55,10 +79,17 @@ class DeckController extends Controller
             ->orderBy('title')
             ->orderBy('id')
             ->paginate(8)
-            ->appends(
-                $request->safe()->only(['q', 'category'])
-            );
+            ->appends($params);
 
+        // Xử lý URL có số trang vượt phạm vi kết quả.
+        // Quay về trang đầu và giữ nguyên bộ lọc hiện tại.
+        if($decks->currentPage() > $decks->lastPage()) {
+            return redirect()->route(
+                'decks.index',
+                $params
+            );
+        } 
+        
         //Truyền dữ liệu sang giao diện Flashcard
         return view('decks.index', compact(
             'categories',
