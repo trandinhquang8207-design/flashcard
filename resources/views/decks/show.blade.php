@@ -80,14 +80,35 @@
                 {{ $category }}
             </span>
 
-            {{-- Kích hoạt ở giai đoạn R1-05 --}}
-            <button type="button"
-                    class="btn btn-primary ms-sm-auto"
-                    disabled>
+            {{-- Chỉ bắt đầu học nếu bộ thẻ có câu hỏi --}}
+            @if ($cards->isNotEmpty())
 
-                Bắt đầu học →
+                <a class="btn btn-primary ms-sm-auto"
 
-            </button>
+                href="{{ route('study.show', [
+                    'deck' => $deck
+                ] + request()->only([
+                    'q',
+                    'category',
+                    'page'
+                ])) }}">
+
+                    Bắt đầu học →
+
+                </a>
+
+            @else
+
+                {{-- Bộ thẻ chưa có câu hỏi --}}
+                <button type="button"
+                        class="btn btn-primary ms-sm-auto"
+                        disabled>
+
+                    Bắt đầu học →
+
+                </button>
+
+            @endif
 
         </div>
 
