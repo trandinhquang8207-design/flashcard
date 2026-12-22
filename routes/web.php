@@ -66,6 +66,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/decks', [DeckController::class, 'index'])
             ->name('decks.index');
 
+        // Trang chi tiết bộ thẻ dành cho User.
+        Route::get('/decks/{deck}', [DeckController::class, 'show'])
+            ->whereNumber('deck')
+            ->name('decks.show');   
+
         // Trang học Flashcard.
         Route::get('/study/{deck}', [
             StudyController::class, 'show'

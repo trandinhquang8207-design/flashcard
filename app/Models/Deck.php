@@ -15,7 +15,7 @@ class Deck extends Model
 
     //Kho học chung. SoftDelete tự loại bộ thẻ đã xóa mềm.
     public function scopeStudyable(Builder $query): Builder {
-        return $query->where('visibility','pulic')
+        return $query->where('visibility','public')
             ->where('status','published');
     }
 

@@ -203,14 +203,20 @@
                             {{ $deck->cards_count }} thẻ
                         </span>
 
-                        {{-- Chờ triển khai trang chi tiết tại R1-04 --}}
-                        <button type="button"
-                                class="btn btn-sm btn-outline-primary"
-                                disabled>
+                        {{-- Mở chi tiết và giữ lại bộ lọc hiện tại --}}
+                        <a class="btn btn-sm btn-outline-primary"
+                        href="{{ route('decks.show', [
+                            'deck' => $deck
+                        ] + request()->only([
+                            'q',
+                            'category',
+                            'page'
+                        ])) }}"
+                        aria-label="Xem chi tiết {{ $deck->title }}">
 
                             Xem chi tiết
 
-                        </button>
+                        </a>
 
                     </div>
 
@@ -228,10 +234,6 @@
 
                         Không tìm thấy bộ thẻ phù hợp.
 
-                        <a href="{{ route('decks.index') }}">
-                            Xem tất cả
-                        </a>
-
                     @else
 
                         Chưa có bộ thẻ được xuất bản.
@@ -246,7 +248,7 @@
 
 
         <div class="d-flex flex-wrap gap-2
-                    justify-content-between mb-3 small">
+                    justify-content-between my-3 small">
             <span class="text-secondary">
                 @if($decks->total() > 0)
                     Hiển thị

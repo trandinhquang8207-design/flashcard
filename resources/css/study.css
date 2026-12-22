@@ -1,0 +1,34 @@
+/* Chỉ áp dụng cho trang học flashcard */
+#fc-study .study-flip {
+    min-height: 280px;
+    white-space: normal;
+    color: var(--fc-text);
+    padding: 1.5rem 1rem;
+}
+
+/* Nội dung câu hỏi và đáp án. */
+#fc-study .study-text {
+    display: block;
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Hình ảnh minh họa trong Flashcard */
+#fc-study .study-image {
+    display: block;
+    max-width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    margin: 1rem auto 0;
+}
+
+/* Chiều cao thanh tiến độ */
+#fc-study .study-progress {
+    height: .5rem;
+}
+
+/* Màu thanh tiến độ theo màu thương hiệu */
+#fc-study .progress-bar {
+    background-color: var(--fc-primary);
+}

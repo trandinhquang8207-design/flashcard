@@ -1,0 +1,477 @@
+{
+  "categories": {
+    "thuat-ngu-it": {
+      "name": "Thuật ngữ IT",
+      "description": "Các từ viết tắt thường gặp khi làm việc với ứng dụng và dữ liệu."
+    },
+    "lap-trinh": {
+      "name": "Lập trình",
+      "description": "Luyện cú pháp, tư duy hướng đối tượng và tổ chức ứng dụng."
+    },
+    "lap-trinh-web": {
+      "name": "Lập trình Web",
+      "description": "Biểu mẫu, trình duyệt và cách máy chủ nhận dữ liệu."
+    },
+    "co-so-du-lieu": {
+      "name": "Cơ sở dữ liệu",
+      "description": "Truy vấn SQL, khóa và tính toàn vẹn dữ liệu."
+    },
+    "cau-truc-du-lieu-va-thuat-toan": {
+      "name": "Cấu trúc dữ liệu và thuật toán",
+      "description": "Chọn cấu trúc lưu trữ và cách tìm kiếm phù hợp."
+    },
+    "mang-may-tinh": {
+      "name": "Mạng máy tính",
+      "description": "Từ tên miền tới yêu cầu HTTP."
+    }
+  },
+  "decks": [
+    {
+      "slug": "fc18-tu-vung",
+      "category": "thuat-ngu-it",
+      "title": "Từ CPU đến API",
+      "description": "Phân biệt phần cứng, phần mềm và giao diện lập trình.",
+      "mode": "visible",
+      "cards": [
+        [
+          "CPU đảm nhiệm việc gì?",
+          "CPU thực thi lệnh của chương trình, chẳng hạn cộng hai số hoặc so sánh hai giá trị."
+        ],
+        [
+          "Vì sao phải lưu tài liệu trước khi tắt máy?",
+          "Dữ liệu chỉ nằm trong RAM thường mất khi ngắt điện. Lưu tệp giúp giữ dữ liệu trên thiết bị lưu trữ."
+        ],
+        [
+          "API là gì?",
+          "API quy định cách các phần mềm tương tác, gồm thao tác được phép, dữ liệu đầu vào và kết quả."
+        ],
+        [
+          "JSON biểu diễn một danh sách như thế nào?",
+          "Dùng cặp ngoặc vuông. Ví dụ [1, 2, 3] là mảng gồm ba số."
+        ],
+        [
+          "Một byte thông thường gồm bao nhiêu bit?",
+          "8 bit. Một byte không dấu có thể biểu diễn các số từ 0 đến 255."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-bien",
+      "category": "lap-trinh",
+      "title": "PHP cơ bản và kiểu dữ liệu",
+      "description": "Từ biến đến biểu thức tính toán với toán tử %.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Biến trong PHP bắt đầu bằng ký tự nào?",
+          "Dấu $ đứng trước tên biến, ví dụ $price."
+        ],
+        [
+          "17 % 5 trả về bao nhiêu?",
+          "2, vì 17 chia 5 được 3 và dư 2."
+        ],
+        [
+          "Biểu thức 2 + 3 * 4 có giá trị nào?",
+          "14, vì phép nhân được thực hiện trước phép cộng."
+        ],
+        [
+          "Nối hai chuỗi trong PHP dùng toán tử nào?",
+          "Dấu chấm. Ví dụ \"IT\" . \" Lab\" cho chuỗi \"IT Lab\"."
+        ],
+        [
+          "Khi nào $name ?? \"Khách\" trả về \"Khách\"?",
+          "Khi $name chưa được khai báo hoặc bằng null. Chuỗi rỗng vẫn được giữ."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-logic",
+      "category": "lap-trinh",
+      "title": "PHP và biểu thức điều kiện",
+      "description": "Phân biệt so sánh nghiêm ngặt và phủ định bằng !.",
+      "mode": "visible",
+      "cards": [
+        [
+          "5 === \"5\" cho kết quả gì?",
+          "false vì số nguyên và chuỗi có kiểu khác nhau."
+        ],
+        [
+          "Phủ định của true là gì?",
+          "!true cho kết quả false."
+        ],
+        [
+          "Khi nào nhánh else được thực hiện?",
+          "Khi các điều kiện if và elseif trước nó đều không thỏa."
+        ],
+        [
+          "Điều kiện $n >= 0 && $n < 10 nhận những số nguyên nào?",
+          "Từ 0 đến 9, gồm cả hai đầu."
+        ],
+        [
+          "match trong PHP so khớp bằng kiểu so sánh nào?",
+          "So sánh nghiêm ngặt, xét cả kiểu và giá trị."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-mang",
+      "category": "lap-trinh",
+      "title": "PHP và mảng kết hợp",
+      "description": "Tra cứu dữ liệu theo khóa và phân biệt khóa vắng với giá trị null.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Mảng [10, 20, 30] có phần tử đầu ở chỉ số nào?",
+          "0. Truy cập $a[0] để lấy 10 nếu mảng được gán cho $a."
+        ],
+        [
+          "Hàm count([4, 4, 9]) trả về gì?",
+          "3, vì các phần tử trùng giá trị vẫn được tính riêng."
+        ],
+        [
+          "Đọc tên từ mảng có khóa \"name\" bằng cách nào?",
+          "Dùng $row[\"name\"] nếu khóa tồn tại."
+        ],
+        [
+          "Kiểm tra khóa có tồn tại kể cả khi giá trị là null bằng cách nào?",
+          "Dùng array_key_exists(\"name\", $row). isset sẽ trả false nếu giá trị là null."
+        ],
+        [
+          "array_values làm gì?",
+          "Trả về mảng các giá trị với chỉ số số nguyên mới bắt đầu từ 0."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-lap",
+      "category": "lap-trinh",
+      "title": "PHP và vòng lặp",
+      "description": "Duyệt từng phần tử, bỏ qua hoặc dừng đúng lúc.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Duyệt cả khóa và giá trị trong PHP bằng cách nào?",
+          "Dùng foreach ($items as $key => $value)."
+        ],
+        [
+          "break trong một vòng lặp đơn có tác dụng gì?",
+          "Thoát khỏi vòng lặp ngay lập tức."
+        ],
+        [
+          "continue khác break thế nào?",
+          "continue bỏ qua phần còn lại của lượt hiện tại rồi chuyển tới lượt tiếp theo."
+        ],
+        [
+          "Lặp qua [2, 4, 6] và cộng từng số vào tổng ban đầu bằng 0 thì được bao nhiêu?",
+          "12."
+        ],
+        [
+          "Vòng do-while kiểm tra điều kiện khi nào?",
+          "Sau khi thực thi thân vòng lặp nên thân chạy ít nhất một lần."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-ham",
+      "category": "lap-trinh",
+      "title": "PHP và hàm",
+      "description": "Chia nhỏ chương trình, truyền đối số và trả kết quả.",
+      "mode": "visible",
+      "cards": [
+        [
+          "return trong hàm làm gì?",
+          "Kết thúc lần gọi hàm hiện tại và có thể gửi giá trị về nơi gọi."
+        ],
+        [
+          "Tham số mặc định được dùng khi nào?",
+          "Khi người gọi bỏ qua đối số tương ứng."
+        ],
+        [
+          "Hàm khai báo kiểu trả về void có thể trả về số 5 không?",
+          "Không. Hàm có thể kết thúc bằng return không kèm giá trị."
+        ],
+        [
+          "Gọi hàm với đối số có tên đem lại lợi ích gì?",
+          "Có thể chỉ rõ tham số cần truyền và bỏ qua tham số tùy chọn đứng trước."
+        ],
+        [
+          "Vì sao tách phép tính tổng thành hàm riêng?",
+          "Có thể dùng lại và kiểm tra phép tính độc lập với phần hiển thị."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-oop",
+      "category": "lap-trinh",
+      "title": "PHP OOP cơ bản",
+      "description": "Lớp, đối tượng và phạm vi truy cập.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Lớp khác đối tượng thế nào?",
+          "Lớp định nghĩa thuộc tính và hành vi. Đối tượng là một thể hiện cụ thể của lớp."
+        ],
+        [
+          "Tạo đối tượng từ lớp Deck không cần tham số bằng cách nào?",
+          "Dùng new Deck()."
+        ],
+        [
+          "$this trong phương thức đối tượng trỏ tới đâu?",
+          "Đối tượng hiện đang thực thi phương thức."
+        ],
+        [
+          "Thuộc tính private được truy cập trực tiếp từ đâu?",
+          "Từ phạm vi lớp khai báo thuộc tính đó."
+        ],
+        [
+          "Hàm khởi tạo của lớp PHP có tên gì?",
+          "__construct. Hàm thường nhận các giá trị ban đầu cho đối tượng."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-interface",
+      "category": "lap-trinh",
+      "title": "PHP và interface",
+      "description": "Thiết kế hợp đồng giữa các lớp và thay thế cách triển khai.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Từ khóa nào dùng khi một lớp thực thi interface?",
+          "implements."
+        ],
+        [
+          "Một lớp có thể thực thi nhiều interface không?",
+          "Có. Liệt kê các interface sau implements và phân cách bằng dấu phẩy."
+        ],
+        [
+          "Một lớp PHP có thể kế thừa trực tiếp hai lớp cha không?",
+          "Không. Một lớp chỉ có thể extends trực tiếp một lớp cha."
+        ],
+        [
+          "Vì sao truyền một interface vào hàm khởi tạo?",
+          "Lớp nhận có thể làm việc với nhiều cách triển khai tương thích."
+        ],
+        [
+          "Ví dụ về đa hình khi gửi thông báo là gì?",
+          "Hai lớp gửi email và SMS cùng thực thi send nhưng thực hiện theo hai cách khác nhau."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-loi",
+      "category": "lap-trinh",
+      "title": "PHP và ngoại lệ",
+      "description": "Xử lý trường hợp bất thường và giải phóng tài nguyên.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Từ khóa nào phát sinh ngoại lệ?",
+          "throw, ví dụ throw new InvalidArgumentException()."
+        ],
+        [
+          "Khối catch chạy khi nào?",
+          "Khi có đối tượng được ném ra từ try khớp với kiểu mà catch khai báo."
+        ],
+        [
+          "Khối finally thường dùng để làm gì?",
+          "Dọn tài nguyên khi rời khối xử lý, chẳng hạn đóng tệp đã mở."
+        ],
+        [
+          "Throwable bao gồm hai nhóm chính nào?",
+          "Error và Exception."
+        ],
+        [
+          "Tại sao cần kiểm tra đầu vào trước khi chia hai số?",
+          "Để phát hiện mẫu số bằng 0 và xử lý tình huống đó rõ ràng."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-mvc",
+      "category": "lap-trinh",
+      "title": "Laravel MVC",
+      "description": "Tách truy vấn, điều phối và hiển thị trong ứng dụng PHP.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Route dùng để làm gì?",
+          "Ghép phương thức HTTP và đường dẫn với đoạn xử lý tương ứng."
+        ],
+        [
+          "Model Eloquent đại diện cho gì?",
+          "Một loại dữ liệu thường gắn với một bảng. Mỗi bản ghi đã nạp có thể biểu diễn bằng một đối tượng Model."
+        ],
+        [
+          "Controller nên làm gì khi mở kho thẻ?",
+          "Nhận bộ lọc hợp lệ, lấy dữ liệu được phép xem và truyền kết quả cho View."
+        ],
+        [
+          "Blade dùng để làm gì?",
+          "Tạo giao diện HTML từ mẫu và dữ liệu được truyền tới View."
+        ],
+        [
+          "Vì sao dùng withCount cho danh sách bộ thẻ?",
+          "Lấy số thẻ của từng bộ cùng truy vấn danh sách mà không cần tải toàn bộ thẻ."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-web",
+      "category": "lap-trinh-web",
+      "title": "HTML và PHP trong biểu mẫu",
+      "description": "Gửi trường user_name từ trình duyệt đến máy chủ.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Thuộc tính HTML nào đặt tên trường khi gửi biểu mẫu?",
+          "name, ví dụ name=\"user_name\"."
+        ],
+        [
+          "GET thường gửi dữ liệu biểu mẫu ở đâu?",
+          "Trong chuỗi truy vấn của URL, phù hợp cho tìm kiếm có thể chia sẻ."
+        ],
+        [
+          "Thuộc tính action của form xác định gì?",
+          "Địa chỉ nhận yêu cầu khi gửi biểu mẫu."
+        ],
+        [
+          "Ghép label với một ô nhập bằng cách nào?",
+          "Đặt for của label trùng với id của ô nhập."
+        ],
+        [
+          "Vì sao cần kiểm tra dữ liệu ở máy chủ?",
+          "Yêu cầu có thể được gửi trực tiếp mà không đi qua kiểm tra của trình duyệt."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-sql",
+      "category": "co-so-du-lieu",
+      "title": "SQL và quan hệ giữa các bảng",
+      "description": "Truy vấn bộ thẻ, đếm số thẻ và giữ dữ liệu nhất quán.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Khóa chính dùng để làm gì?",
+          "Định danh duy nhất từng bản ghi và không nhận null."
+        ],
+        [
+          "Khóa ngoại cards.deck_id trỏ tới đâu?",
+          "Tới decks.id để mỗi thẻ tham chiếu một bộ thẻ tồn tại."
+        ],
+        [
+          "Lệnh nào đếm toàn bộ hàng trong bảng cards?",
+          "SELECT COUNT(*) FROM cards."
+        ],
+        [
+          "Làm sao liệt kê cả bộ chưa có thẻ?",
+          "Dùng LEFT JOIN từ decks sang cards và đếm cards.id theo từng bộ."
+        ],
+        [
+          "Transaction giúp gì khi tạo bộ thẻ và thẻ?",
+          "Có thể hoàn tác toàn bộ các lần ghi trong giao dịch nếu một bước bị lỗi."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-dsa",
+      "category": "cau-truc-du-lieu-va-thuat-toan",
+      "title": "Ngăn xếp, hàng đợi và tìm kiếm",
+      "description": "Thử lần lượt các thao tác thêm, lấy và tìm phần tử.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Đưa A rồi B vào stack. Phần tử nào được lấy ra trước?",
+          "B, vì stack tuân theo nguyên tắc vào sau ra trước."
+        ],
+        [
+          "Đưa A rồi B vào queue FIFO. Phần tử nào ra trước?",
+          "A, vì hàng đợi FIFO lấy phần tử vào trước."
+        ],
+        [
+          "Tìm kiếm nhị phân trên mảng cần điều kiện gì?",
+          "Mảng được sắp xếp theo cùng quy tắc so sánh dùng để tìm."
+        ],
+        [
+          "Tìm tuyến tính trong mảng n phần tử cần tối đa bao nhiêu lần so sánh với khóa?",
+          "n lần nếu khóa vắng mặt hoặc nằm cuối mảng."
+        ],
+        [
+          "Tại sao tìm kiếm nhị phân trên mảng có độ phức tạp O(log n)?",
+          "Mỗi lần so sánh có thể loại bỏ xấp xỉ một nửa phạm vi còn lại."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-net",
+      "category": "mang-may-tinh",
+      "title": "DNS, TCP và HTTP",
+      "description": "Theo dõi những bước khi trình duyệt lấy một trang web.",
+      "mode": "visible",
+      "cards": [
+        [
+          "Bản ghi DNS loại A cho biết gì?",
+          "Địa chỉ IPv4 gắn với một tên miền."
+        ],
+        [
+          "TCP cung cấp loại dịch vụ nào?",
+          "Một luồng byte tin cậy, đúng thứ tự giữa hai đầu kết nối."
+        ],
+        [
+          "Cổng mặc định của HTTPS là gì?",
+          "443."
+        ],
+        [
+          "HTTP 404 thường có nghĩa gì?",
+          "Máy chủ không tìm thấy tài nguyên được yêu cầu hoặc không muốn tiết lộ tài nguyên đó."
+        ],
+        [
+          "HTTP 200 biểu thị điều gì?",
+          "Yêu cầu đã được xử lý thành công. Nội dung phản hồi phụ thuộc phương thức HTTP."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-private",
+      "category": "lap-trinh",
+      "title": "PHP kiểm tra riêng tư",
+      "description": "Phạm vi truy cập thuộc tính.",
+      "mode": "private",
+      "cards": [
+        [
+          "Từ khóa nào giới hạn truy cập trong lớp khai báo?",
+          "private."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-draft",
+      "category": "lap-trinh",
+      "title": "PHP kiểm tra bản nháp",
+      "description": "Ôn lại quy tắc đặt biến.",
+      "mode": "draft",
+      "cards": [
+        [
+          "Tên biến có thể bắt đầu bằng chữ số ngay sau $ không?",
+          "Không. Có thể dùng chữ cái hoặc dấu gạch dưới."
+        ]
+      ]
+    },
+    {
+      "slug": "fc18-trashed",
+      "category": "lap-trinh",
+      "title": "PHP kiểm tra xóa mềm",
+      "description": "Trạng thái của bộ thẻ.",
+      "mode": "trashed",
+      "cards": [
+        [
+          "Eloquent dùng cột nào để đánh dấu xóa mềm theo mặc định?",
+          "deleted_at."
+        ]
+      ]
+    }
+  ]
+}
+
+
