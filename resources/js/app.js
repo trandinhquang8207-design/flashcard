@@ -8,6 +8,7 @@ import $ from 'jquery';
 
 // Khởi tạo biểu đồ và bộ lọc lịch sử học tập
 import './study-progress';
+import './review';
 
 // Khởi tạo chứcd năng học Flashcard.
 import './study';
