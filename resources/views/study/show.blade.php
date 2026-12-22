@@ -84,9 +84,7 @@
                             </span>
 
                             {{-- Nội dung câu hỏi hoặc đáp án --}}
-                            <span class="study-text">
-                                {{ $card[$side . '_text'] }}
-                            </span>
+                            <span class="study-text">{{ $card[$side . '_text'] }}</span>
 
                             @php
                                 // Chỉ chấp nhận đường dẫn ảnh tương đối

@@ -21,7 +21,7 @@
             'label' => 'Flashcard',
             'icon' => 'bi-collection',
             'route' => 'decks.index',
-            'search_enabled' => false,
+            'search_enabled' => true,
             'active' => ['decks.*', 'study.show'],
             'guest' => true,
             'description' => 'Học thẻ ghi nhớ',

@@ -1,34 +1,63 @@
-/* Chỉ áp dụng cho trang học flashcard */
-#fc-study .study-flip {
-    min-height: 280px;
-    white-space: normal;
-    color: var(--fc-text);
-    padding: 1.5rem 1rem;
+/* 1. Ẩn các thành phần không được hiển thị. */
+#fc-study [hidden] {
+    display: none !important;
 }
 
-/* Nội dung câu hỏi và đáp án. */
+/* 2. Bố cục và căn giữa Flashcard. */
+#fc-study .study-flip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 280px;
+    padding: 1.5rem 1rem;
+
+    color: var(--fc-text);
+    font-family: var(--fc-font);
+    text-align: center;
+}
+
+/* 3. Bố cục từng mặt của Flashcard. */
+#fc-study .study-face {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+/* 4. Nội dung câu hỏi và đáp án. */
 #fc-study .study-text {
     display: block;
-    font-size: clamp(1.1rem, 2vw, 1.6rem);
+
+    max-width: 900px;
+    margin: 0 auto;
+
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.5;
+
+    text-align: center;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-/* Hình ảnh minh họa trong Flashcard */
+/* 5. Hình ảnh minh họa. */
 #fc-study .study-image {
     display: block;
+
     max-width: 100%;
     max-height: 240px;
+
     object-fit: contain;
+
     margin: 1rem auto 0;
 }
 
-/* Chiều cao thanh tiến độ */
-#fc-study .study-progress {
+/* 6. Thanh tiến độ. */
+#fc-study .progress {
     height: .5rem;
 }
 
-/* Màu thanh tiến độ theo màu thương hiệu */
 #fc-study .progress-bar {
     background-color: var(--fc-primary);
 }

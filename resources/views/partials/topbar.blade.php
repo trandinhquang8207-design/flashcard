@@ -16,51 +16,106 @@
     </div>
 
     <!-- Thanh tìm kiếm -->
+    {{-- Khu vực Streak và tìm kiếm --}}
     <div class="topbar-center">
-        
-        @if(auth()->guest() && Route::has('login'))
+
+        {{-- 1. Hiển thị chuỗi ngày học liên tiếp --}}
+        @if (is_int($topbarStreak ?? null))
+
+            <span class="topbar-streak"
+                aria-label="Chuỗi học tập {{ $topbarStreak }} ngày">
+
+                <i class="bi bi-fire"
+                aria-hidden="true"></i>
+
+                <span>{{ $topbarStreak }} ngày</span>
+
+            </span>
+
+        @endif
+
+
+        {{-- 2. Guest được chuyển đến đăng nhập --}}
+        @if (auth()->guest() && Route::has('login'))
+
             <a href="{{ route('login') }}"
-                class="topbar-search topbar-search-link"
-                aria-label="Đi đến trang đăng nhập để tìm kiếm">
-                <i class="bi bi-search topbar-search-icon" 
-                    aria-hidden="true"></i>
-                <span class="topbar-search-placeholder">Tìm Kiếm</span>
+
+            class="topbar-search topbar-search-link"
+
+            aria-label="Đăng nhập để tìm kiếm Flashcard">
+
+                <i class="bi bi-search topbar-search-icon"
+                aria-hidden="true"></i>
+
+                <span class="topbar-search-placeholder">
+                    Tìm kiếm
+                </span>
+
             </a>
-        
-        @elseif(
-            auth()->check() 
-            && config('flashcard_navigation.flashcards.search_enabled', false) === true
+
+
+        {{-- 3. User được phép tìm kiếm --}}
+        @elseif (
+            auth()->user()?->can('learn')
+            && config(
+                'flashcard_navigation.flashcards.search_enabled',
+                false
+            ) === true
             && Route::has('decks.index')
         )
-        <!-- User: Form tìm kiếm -->
+
             <form action="{{ route('decks.index') }}"
-                method = "GET"
-                class = "topbar-search-form"
-                role = "search"
-                aria-label="Tìm kiếm">
-                <label for="topbar-search-input"
-                    class="topbar-search">
-                    <i class="bi bi-search topbar-search-icon"
+                method="GET"
+                class="topbar-search-form"
+                role="search"
+                aria-label="Tìm kiếm Flashcard">
+
+                <div class="topbar-search">
+
+                    {{-- Nút thực hiện tìm kiếm --}}
+                    <button type="submit"
+                            class="topbar-search-submit"
+                            aria-label="Tìm kiếm bộ thẻ">
+
+                        <i class="bi bi-search topbar-search-icon"
                         aria-hidden="true"></i>
+
+                    </button>
+
+                    {{-- Từ khóa tìm kiếm --}}
                     <input type="search"
                         id="topbar-search-input"
                         name="q"
                         class="topbar-search-input"
-                        placeholder="Tìm Kiếm"
+                        placeholder="Tìm kiếm"
+                        aria-label="Từ khóa Flashcard"
+                        maxlength="100"
                         autocomplete="off">
-                </label>
+
+                </div>
+
             </form>
+
+
+        {{-- 4. Trạng thái chưa khả dụng --}}
         @else
-        <!-- Hiển thị khi backedn chưa hoàn thành -->
+
             <button type="button"
-                class="topbar-search"
-                aria-label="Tìm kiếm chưa khả dụng"
-                disabled>
+                    class="topbar-search"
+                    aria-label="Tìm kiếm chưa khả dụng"
+                    disabled>
+
                 <i class="bi bi-search topbar-search-icon"
-                    aria-hidden="true"></i>
-                <span class="topbar-search-placeholder">Tìm kiếm</span>
+                aria-hidden="true"></i>
+
+                <span class="topbar-search-placeholder">
+                    Tìm kiếm
+                </span>
+
             </button>
-         @endif
+
+        @endif
+
     </div>
 
     <div class="topbar-right">

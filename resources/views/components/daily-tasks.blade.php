@@ -125,7 +125,7 @@
                         @unless ($done)
                             {{-- Chưa có hàng đợi toàn kho: không tạo liên kết giả. --}}
                             <div class="fc-study-task-action">
-                                <button type="button" class="btn {{ $item['button'] }} fc-study-task-button" disabled>
+                                <button type="button" class="btn {{ $item['button'] }} fc-study-task-button">
                                     {{ $item['action'] }}
                                 </button>
                                 <p class="fc-study-muted">Hàng đợi chưa khả dụng.</p>
