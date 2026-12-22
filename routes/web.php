@@ -58,6 +58,10 @@ Route::middleware('auth')->group(function () {
         Route::view('/roadmap', 'roadmap.index')
             ->name('roadmap.index');
 
+        // Trang Ôn tập.
+        Route::view('/review', 'review.index')
+            ->name('review.index');
+
         //Kho Flashcard 
         Route::get('/decks', [DeckController::class, 'index'])
             ->name('decks.index');

@@ -12,6 +12,7 @@
 @import "./study-history.css";
 @import "./decks.css";
 @import "./study.css";
+@import "./review.css";
 
 body {
     margin: 0;

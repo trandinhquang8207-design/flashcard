@@ -29,8 +29,8 @@
         'review' => [
             'label' => 'Ôn tập',
             'icon' => 'bi-arrow-repeat',
-            'route' => null,
-            'active' => [],
+            'route' => 'review.index',
+            'active' => ['review.index'],
             'guest' => false,
             'description' => 'Củng cố kiến thức',
         ],
