@@ -4,7 +4,7 @@
 
 @php
     $adminNav = [
-        ['label' => 'Dashboard', 'icon' => 'bi-grid', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+        ['label' => 'Trang chủ', 'icon' => 'bi-grid', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
         ['label' => 'Danh mục', 'icon' => 'bi-folder', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*'],
         ['label' => 'Bộ thẻ', 'icon' => 'bi-collection', 'route' => 'admin.decks.index', 'active' => 'admin.decks.*'],
         ['label' => 'Thẻ học', 'icon' => 'bi-card-text', 'route' => 'admin.cards.index', 'active' => 'admin.cards.*'],
