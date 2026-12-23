@@ -27,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
             return $user->role === 'user';
         });
 
+        Gate::define('admin', function(User $user):bool {
+            return $user->role === 'admin';
+        });
+
         View::composer(
             'partials.topbar',
             function(\Illuminate\View\View $view) {
