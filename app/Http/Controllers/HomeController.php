@@ -7,6 +7,7 @@ use App\Services\StreakService;
 use App\Services\StudyStatisticsService;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +20,7 @@ class HomeController extends Controller
         private StudyStatisticsService $statistics
     ) {}
 
-    public function index(Request $request): View {
+    public function index(Request $request): View|RedirectResponse {
 
         $user = $request->user();
 
@@ -33,7 +34,7 @@ class HomeController extends Controller
 
         //Admin thì sử dụng giao diện riêng
         if($user->role === 'admin') {
-            return view('admin.index');
+            return redirect()->route('admin.dashboard');
         }
 
         //Kiểm tra quyền truy cập Trang chủ học tập.
