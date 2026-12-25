@@ -9,7 +9,8 @@ use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
-use PHPUnit\Framework\TestSize\Known;
+use App\Services\StudyCardPoolService;
+use Carbon\CarbonImmutable;
 
 class DeckController extends Controller
 {
@@ -22,48 +23,130 @@ class DeckController extends Controller
         $categoryId = isset($filters['category'])
             ? (int) $filters['category'] : null;
 
-        // Đếm toàn bộ bộ thẻ được phép học trong từng danh mục.
+        // 1. Chuẩn hóa từ khóa tìm kiếm.
+        // Xử lý các ký tự đặc biệt của SQL LIKE.
+        $pattern = '%' . strtr($keyword, [
+            '!' => '!!',
+            '%' => '!%',
+            '_' => '!_',
+        ]) . '%';
+
+
+        // 2. Điều kiện tìm kiếm theo tên danh mục.
+        $byName = fn ($q) => $q->whereRaw(
+            "name LIKE ? ESCAPE '!'",
+            [$pattern]
+        );
+
+
+        // 3. Kiểm tra có danh mục phù hợp với từ khóa hay không.
+        // Chỉ xét danh mục có bộ thẻ được phép học.
+        $topic = $keyword !== ''
+            && Category::query()
+                ->where($byName)
+                ->whereHas(
+                    'decks',
+                    fn ($q) => $q->studyable()
+                )
+                ->exists();
+
+
+        // 4. Tạo điều kiện tìm kiếm dùng chung.
+        $matches = function ($query) use (
+            $keyword,
+            $pattern,
+            $byName,
+            $topic
+        ) {
+
+            // Chỉ lấy bộ thẻ được phép học.
+            $query->studyable();
+
+            // Chỉ tìm kiếm khi có từ khóa.
+            if ($keyword !== '') {
+
+                $query->where(function ($q) use (
+                    $pattern,
+                    $byName,
+                    $topic
+                ) {
+
+                    // Tìm theo tiêu đề bộ thẻ.
+                    $q->whereRaw(
+                        "title LIKE ? ESCAPE '!'",
+                        [$pattern]
+                    )
+
+                    // Hoặc tìm theo tên danh mục.
+                    ->orWhereHas(
+                        'category',
+                        $byName
+                    );
+
+                    // Chỉ tìm thêm trong mô tả khi
+                    // không có danh mục khớp từ khóa.
+                    if (!$topic) {
+
+                        $q->orWhereRaw(
+                            "description LIKE ? ESCAPE '!'",
+                            [$pattern]
+                        );
+
+                    }
+
+                });
+
+            }
+
+        };
+
+
+        // 5. Lấy danh sách danh mục phù hợp.
         $categories = Category::query()
+
+            // Khi có từ khóa, chỉ hiển thị danh mục
+            // chứa bộ thẻ phù hợp.
+            ->when(
+                $keyword !== '',
+                fn ($q) => $q->whereHas(
+                    'decks',
+                    $matches
+                )
+            )
+
+            // Đếm số bộ thẻ khớp điều kiện tìm kiếm.
             ->withCount([
-                'decks' => fn($query) => $query->studyable()
+                'decks' => $matches
             ])
+
+            // Sắp xếp danh mục theo tên.
             ->orderBy('name')
+
             ->get();
 
-        //Lấy bộ thẻ từ kho học chung
-        //Nạp sẵn danh mục và số thẻ để Blade
-        //Không phải truy vấn riêng từng bộ.
+
+        // 6. Khởi tạo truy vấn danh sách bộ thẻ.
         $query = Deck::query()
-            ->studyable()
+
+            // Nạp thông tin danh mục.
             ->with('category:id,name')
+
+            // Đếm số thẻ trong từng bộ.
             ->withCount('cards');
 
-        //Lọc bộ thẻ theo danh mục được chọn.
-        if($categoryId !== null) {
-            $query->where('category_id', $categoryId);
-        }
 
-        // Tìm kiếm theo tên hoặc mô tả.
-        // Nhóm 2 điều kiện OR để không bỏ qua giới hạn kho học
-        if($keyword !== '') {
-            
-            //Xử lý những ký tự đặc biệt của LIKE
-            $term = strtr($keyword, [
-                '!' => '!!',
-                '%' => '!%',
-                '_' => '!_',
-            ]);
+        // 7. Áp dụng điều kiện tìm kiếm dùng chung.
+        $matches($query);
 
-            // Tìm từ khóa đặc biệt
-            $pattern = '%' .$term .'%';
 
-            //Sử dụng tham số ràng buộc.
-            // Nhóm OR để giữ nguyên điều kiện kho học.
-            $query->whereRaw(
-                "(title LIKE ? ESCAPE '!' 
-                    OR description LIKE ? ESCAPE '!')",
-                [$pattern, $pattern]
+        // 8. Lọc theo danh mục nếu người dùng đã chọn.
+        if ($categoryId !== null) {
+
+            $query->where(
+                'category_id',
+                $categoryId
             );
+
         }
 
         // Chuẩn bị các tham số cần giữ khi phân trang.
@@ -105,7 +188,8 @@ class DeckController extends Controller
     // Hiển thị trang chi tiết bộ thẻ.
     public function show(
         DeckIndexRequest $request,
-        Deck $deck
+        Deck $deck,
+        StudyCardPoolService $pool
     ): Response {
         
         // Kiểm tra quyền học bằng policy hiện có.
@@ -114,35 +198,87 @@ class DeckController extends Controller
         // Lấy thông tin danh mục của bộ thẻ
         $deck->load('category:id,name');
 
-        // Lấy danh sách câu hỏi theo thứ tứ học.
-        // Chưa cần lấy đáp án tại màn hình chi tiết.
-        $cards = $deck->cards()
+        // Xác định thời gian hiện tại.
+        $now = CarbonImmutable::now('UTC');
+
+
+        // Lấy danh sách câu hỏi và dữ liệu học tập
+        // của đúng người dùng đang đăng nhập.
+        $cards = $pool->cardsFor(
+            $request->user(),
+            $now
+        )
+
+            // Chỉ lấy nội dung mặt trước.
+            ->addSelect('front_text')
+
+            // Chỉ lấy thẻ thuộc bộ đang xem.
+            ->where('deck_id', $deck->id)
+
+            // Sắp xếp thứ tự học.
             ->orderBy('position')
+
             ->orderBy('id')
-            ->get([
-                'id', 
-                'front_text'
-            ]);
 
-        // Lấy tiến độ học tập của user đang đăng nhập
-        // Chỉ tính những lần học hợp lệ.
-        $states = $request->user()
-            ->studyProgress()
-            ->whereIn('card_id', $cards->modelKeys())
-            ->whereIn('status', ['Known', 'unknown'])
-            ->where('review_count', '>', 0)
-            ->where('last_reviewed_at', '<=', now('UTC'))
-            ->pluck('status', 'card_id');
+            ->get();
 
-        // Tổng số thẻ đã học
-        $learned = $states->count();
 
-        // Tổng số thẻ đã thuộc.
-        $known = $states->filter(fn ($status) => $status === 'known')
+        // Xác định trạng thái từng thẻ.
+        $states = $cards->mapWithKeys(
+            function ($card) use ($pool, $now) {
+
+                // Phân loại trạng thái học tập.
+                $type = $pool->typeOf($card, $now);
+
+
+                // Nếu dữ liệu không nhất quán.
+                if ($type === 'needs_review') {
+
+                    $state = 'needs_review';
+
+                } else {
+
+                    // Lấy trạng thái ghi nhớ.
+                    $state = $card
+                        ->studyProgress
+                        ->first()
+                        ?->status;
+
+                    // Xử lý trường hợp chưa có tiến độ.
+                    if ($state === null) {
+
+                        $state = $type === 'new'
+                            ? 'new'
+                            : 'needs_review';
+
+                    }
+
+                }
+
+
+                // Trả về ID thẻ và trạng thái.
+                return [
+                    $card->id => $state
+                ];
+
+            }
+        );
+
+
+        // Đếm số thẻ đã thuộc.
+        $known = $states
+            ->filter(fn ($s) => $s === 'known')
             ->count();
 
-        // Tổng số thẻ đã học nhưng chưa thuộc.
-        $unknown = $learned - $known;
+
+        // Đếm số thẻ chưa thuộc.
+        $unknown = $states
+            ->filter(fn ($s) => $s === 'unknown')
+            ->count();
+
+
+        // Tổng số thẻ đã học hợp lệ.
+        $learned = $known + $unknown;
         
         // Giữ lại từ khóa, danh mục và số trang.
         // khi người dùng quay về danh sách.

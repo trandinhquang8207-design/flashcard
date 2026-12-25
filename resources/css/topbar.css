@@ -120,6 +120,11 @@
     color: var(--fc-text);
 }
 
+/* Loại bỏ khung chữ nhật khi nhập từ khóa */
+.topbar-search-input:focus-visible {
+    outline: none;
+}
+
 .topbar-search-input::placeholder {
     color: var(--fc-muted);
 }

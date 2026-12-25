@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Lộ trình IT - IT Flashcards')
-@section('breadcrumb', 'Lộ trình IT')
+@section('title', 'Gợi ý - IT Flashcards')
+@section('breadcrumb', 'Gợi ý')
 
 @php
     $roadmapStages = [
@@ -43,13 +43,13 @@
 @section('content')
 <div class="fc-roadmap">
     <header class="fc-roadmap-header">
-        <h1 class="fc-roadmap-header__title">Lộ trình IT</h1>
+        <h1 class="fc-roadmap-header__title">Gợi ý</h1>
         <p class="fc-roadmap-header__desc">
             Khám phá kiến thức theo từng giai đoạn, từ cơ bản đến nâng cao.
         </p>
     </header>
 
-    <section class="fc-roadmap-timeline" aria-label="Lộ trình IT theo từng giai đoạn">
+    <section class="fc-roadmap-timeline" aria-label="Gợi ý học tập theo từng giai đoạn">
         @foreach ($roadmapStages as $stage)
             <article class="fc-roadmap-item">
                 <div class="fc-roadmap-item__marker" aria-hidden="true">

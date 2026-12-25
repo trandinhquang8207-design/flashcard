@@ -22,9 +22,27 @@
 
     // Nhãn trạng thái của từng thẻ.
     $labels = [
-        'known' => ['Đã thuộc', 'text-bg-success'],
-        'unknown' => ['Chưa thuộc', 'text-bg-warning'],
-        'new' => ['Chưa học', 'text-bg-light'],
+
+        'known' => [
+            'Đã thuộc',
+            'text-bg-success'
+        ],
+
+        'unknown' => [
+            'Chưa thuộc',
+            'text-bg-warning'
+        ],
+
+        'new' => [
+            'Chưa học',
+            'text-bg-light'
+        ],
+
+        'needs_review' => [
+            'Cần kiểm tra',
+            'text-bg-secondary'
+        ],
+
     ];
 @endphp
 
@@ -93,7 +111,7 @@
                     'page'
                 ])) }}">
 
-                    Bắt đầu học →
+                    {{ $learned ? 'Tiếp tục học' : 'Bắt đầu học' }} →
 
                 </a>
 

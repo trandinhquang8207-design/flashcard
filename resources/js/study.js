@@ -2,13 +2,12 @@ import $ from 'jquery';
 
 $(function () {
 
-    // 1. Lấy các thành phần trên trang học.
+    // 1. Lấy các thành phần của trang học.
     const $root = $('#fc-study');
 
     const $cards = $root.find('.study-card');
 
-    // Dừng nếu đang ở một trang khác
-    // hoặc bộ thẻ không có câu hỏi.
+    // Không thực hiện nếu trang không có thẻ.
     if (!$cards.length) return;
 
     const $rating = $('#study-rating');
@@ -16,41 +15,75 @@ $(function () {
     const $buttons = $rating.find('.study-rate');
 
 
-    // 2. Trạng thái hiện tại của phiên học.
-    let index = 0;
+    // 2. Kiểm tra thẻ có được phép đánh giá.
+    const eligible = i =>
+        $cards.eq(i).attr('data-eligible') === '1';
 
-    let flipped = false;
+
+    // Chuyển ngày YYYY-MM-DD thành DD/MM/YYYY.
+    const day = iso =>
+        iso.split('-').reverse().join('/');
+
+
+    // 3. Tìm thẻ tiếp theo đủ điều kiện đánh giá.
+    function nextEligible(from) {
+
+        for (
+            let step = 1;
+            step <= $cards.length;
+            step++
+        ) {
+
+            const i =
+                (from + step) % $cards.length;
+
+            if (eligible(i)) {
+
+                return i;
+
+            }
+
+        }
+
+        // Không còn thẻ đủ điều kiện.
+        return -1;
+
+    }
+
+
+    // 4. Khởi tạo trạng thái phiên học.
+    let index = Math.max(
+        0,
+        nextEligible(-1)
+    );
 
     let pending = false;
 
-    let blocked = false;
+    let flipped = false;
+
+    let notice = '';
+
+    let sessionError = '';
 
 
-    // Thông báo cho các thẻ chưa được phép đánh giá.
-    const reasons = {
-        reviewed_today:
-            'Thẻ đã được đánh giá hôm nay.',
-
-        not_due:
-            'Thẻ chưa đến hạn đánh giá.',
-
-        needs_review:
-            'Tiến độ cần được kiểm tra lại.'
-    };
-
-
-    // 3. Cập nhật giao diện thẻ hiện tại.
+    // 5. Cập nhật giao diện.
     function render() {
 
         const $card = $cards.eq(index);
 
-        const eligible =
-            $card.attr('data-eligible') === '1';
+        const position = index + 1;
 
-        // Ẩn toàn bộ thẻ.
+        const error =
+            sessionError || $card.attr('data-error');
+
+        const canRate =
+            flipped && eligible(index) && !error;
+
+
+        // Ẩn tất cả các thẻ.
         $cards.prop('hidden', true);
 
-        // Chỉ hiển thị thẻ hiện tại.
+        // Hiển thị thẻ hiện tại.
         $card.prop('hidden', false);
 
 
@@ -62,17 +95,24 @@ $(function () {
             .prop('hidden', !flipped);
 
 
-        // Khóa lật thẻ khi đang gửi AJAX.
-        $cards.find('.study-flip')
-            .prop('disabled', pending);
-
+        // Khóa nút lật khi đang gửi AJAX.
         $card.find('.study-flip')
-            .attr('aria-pressed', String(flipped));
+
+            .prop('disabled', pending)
+
+            .attr(
+                'aria-pressed',
+                String(flipped)
+            );
 
 
-        // Cập nhật số thứ tự thẻ hiện tại.
-        const position = index + 1;
+        // Cập nhật tên bộ thẻ.
+        $('#study-deck').text(
+            $card.attr('data-deck')
+        );
 
+
+        // Cập nhật vị trí thẻ.
         $('#study-position').text(
             'Thẻ ' + position + '/' + $cards.length
         );
@@ -82,35 +122,34 @@ $(function () {
         );
 
 
-        // Cập nhật thanh tiến độ vị trí.
+        // Cập nhật thanh tiến độ.
         $('#study-progress-bar')
+
             .attr('aria-valuenow', position)
+
             .find('.progress-bar')
+
             .css(
                 'width',
                 (position / $cards.length * 100) + '%'
             );
 
 
-        // Khóa Thẻ trước tại thẻ đầu tiên.
+        // Điều khiển nút thẻ trước.
         $('#study-prev').prop(
             'disabled',
             pending || index === 0
         );
 
 
-        // Khóa Thẻ tiếp theo tại thẻ cuối cùng.
+        // Điều khiển nút thẻ tiếp theo.
         $('#study-next').prop(
             'disabled',
-            pending || index === $cards.length - 1
+            pending || position === $cards.length
         );
 
 
-        // Chỉ đánh giá khi đã lật thẻ,
-        // thẻ đủ điều kiện và phiên học hợp lệ.
-        const canRate =
-            flipped && eligible && !blocked;
-
+        // Hiển thị khu vực đánh giá.
         $rating.prop('hidden', !canRate);
 
         $buttons.prop(
@@ -119,111 +158,167 @@ $(function () {
         );
 
 
-        // Ngày ôn tiếp theo do Backend trả về.
-        const nextDate =
-            $card.attr('data-next-date');
+        // Hiển thị lỗi của thẻ hiện tại.
+        $('#study-error')
+
+            .text(error || '')
+
+            .prop('hidden', !error);
 
 
-        // Cập nhật thông báo theo trạng thái.
+        $('#study-reload').prop(
+            'hidden',
+            !error
+        );
+
+
+        // Hiển thị nút tiếp tục học thẻ mới
+        // khi đã hoàn thành các thẻ trong phiên.
+        $('#study-more').prop(
+
+            'hidden',
+
+            !!error || nextEligible(index) >= 0
+
+        );
+
+
+        // Thông báo mặc định.
+        let hint = flipped
+
+            ? 'Chọn mức đánh giá phù hợp.'
+
+            : 'Lật thẻ để đánh giá.';
+
+
+        // Xử lý những thẻ chưa được phép đánh giá.
+        if (!eligible(index)) {
+
+            const date =
+                $card.attr('data-scheduled');
+
+            hint = $card.attr('data-type')
+                === 'needs_review'
+
+                ? 'Tiến độ và lịch ôn chưa khớp. '
+                    + 'Thẻ này chỉ có thể xem lại.'
+
+                : 'Bạn có thể lật thẻ để luyện lại ngay. '
+
+                    + (
+
+                        date
+
+                            ? 'Đánh giá tiếp vào '
+                                + day(date) + '.'
+
+                            : 'Thẻ đã được đánh giá hôm nay.'
+
+                    );
+
+        }
+
+
+        // Cập nhật thông báo.
         $('#study-hint').text(
 
             pending
-                ? 'Đang lưu kết quả...'
 
-            : blocked
-                ? 'Phiên học cần được tải lại.'
+                ? 'Đang lưu kết quả…'
 
-            : nextDate
-                ? 'Đã lưu. Ngày ôn tiếp theo: ' + nextDate
+                : error
 
-            : !flipped
-                ? 'Lật thẻ để hiển thị các nút đánh giá.'
+                    ? ''
 
-            : eligible
-                ? 'Chọn mức đánh giá phù hợp.'
+                    : notice + hint
 
-            : reasons[$card.attr('data-type')]
-                || 'Thẻ không đủ điều kiện đánh giá.'
         );
+
     }
 
 
-    // 4. Di chuyển giữa các thẻ.
+    // 6. Di chuyển thủ công giữa các thẻ.
     function move(step) {
 
-        // Không di chuyển trong lúc đang gửi AJAX.
         if (
+
             pending ||
+
             index + step < 0 ||
+
             index + step >= $cards.length
+
         ) {
+
             return;
+
         }
+
 
         index += step;
 
-        // Mỗi lần chuyển thẻ đều trở về mặt trước.
         flipped = false;
 
+        notice = '';
+
         render();
+
     }
 
 
-    // 5. Xử lý sự kiện lật thẻ.
+    // 7. Lật thẻ.
     $root.on('click', '.study-flip', function () {
 
-        // Chỉ xử lý nút của thẻ đang hiển thị.
         if (
             pending ||
             !$cards.eq(index).find(this).length
         ) {
+
             return;
+
         }
 
         flipped = !flipped;
 
+        notice = '';
+
         render();
+
     });
 
 
-    // Chuyển đến thẻ trước.
-    $('#study-prev').on('click', () => move(-1));
+    // 8. Nút điều hướng.
+    $('#study-prev').on(
+        'click',
+        () => move(-1)
+    );
 
-    // Chuyển đến thẻ tiếp theo.
-    $('#study-next').on('click', () => move(1));
+    $('#study-next').on(
+        'click',
+        () => move(1)
+    );
+
 
     // Tải lại phiên học.
-    $('#study-reload').on('click', () => {
-        window.location.reload();
-    });
+    $('#study-reload').on(
+        'click',
+        () => window.location.reload()
+    );
 
 
-    // Không thoát phiên khi đang lưu đánh giá.
-    $('#study-exit').on('click', function (event) {
+    // Ngăn thoát khi đang lưu.
+    $('#study-exit').on('click', event => {
 
         if (pending) {
+
             event.preventDefault();
+
         }
 
     });
 
 
-    // 6. Khóa đánh giá nếu phiên học không hợp lệ.
-    function block(message) {
-
-        blocked = true;
-
-        $('#study-error')
-            .text(message)
-            .prop('hidden', false);
-
-        $('#study-reload')
-            .prop('hidden', false);
-
-    }
-
-
-    // 7. Gửi kết quả đánh giá bằng AJAX.
+    // 9. Xử lý đánh giá thẻ.
     $buttons.on('click', function () {
 
         const $card = $cards.eq(index);
@@ -231,29 +326,36 @@ $(function () {
 
         // Kiểm tra điều kiện trước khi gửi.
         if (
+
             pending ||
-            blocked ||
+
+            sessionError ||
+
+            $card.attr('data-error') ||
+
             !flipped ||
-            $card.attr('data-eligible') !== '1'
+
+            !eligible(index)
+
         ) {
+
             return;
+
         }
 
 
-        // Lấy kết quả đánh giá.
-        const status = $(this).attr('data-status');
-
-        const difficulty =
-            $(this).attr('data-difficulty');
+        // Lấy trạng thái đánh giá.
+        const status =
+            $(this).attr('data-status');
 
 
-        // Khóa các nút để tránh gửi trùng.
+        // Khóa thao tác để tránh gửi trùng.
         pending = true;
 
         render();
 
 
-        // Gửi yêu cầu đến StudyController.
+        // 10. Gửi kết quả bằng AJAX.
         $.ajax({
 
             url: $card.attr('data-url'),
@@ -264,112 +366,249 @@ $(function () {
 
             timeout: 15000,
 
-            // CSRF Token bảo vệ yêu cầu POST.
             headers: {
+
                 'Accept': 'application/json',
 
                 'X-CSRF-TOKEN':
                     $('meta[name="csrf-token"]')
                         .attr('content')
+
             },
 
-
-            // Dữ liệu gửi đến Backend.
             data: {
 
                 status: status,
 
-                difficulty: difficulty,
+                difficulty:
+                    $(this).attr('data-difficulty'),
 
                 expected_study_date:
                     $root.attr('data-date')
+
             }
 
         })
 
 
-        // 8. Xử lý khi Backend phản hồi thành công.
-        .done(function (response) {
+        // 11. Backend xác nhận lưu thành công.
+        .done(response => {
 
             const data = response?.data;
 
 
-            // Kiểm tra cấu trúc phản hồi.
+            // Kiểm tra dữ liệu phản hồi.
             if (
+
                 data?.status !== status ||
 
                 !/^\d{4}-\d{2}-\d{2}$/.test(
+
                     data?.next_review_date || ''
+
                 )
+
             ) {
 
-                block(
-                    'Phản hồi không hợp lệ. ' +
-                    'Vui lòng tải lại để kiểm tra kết quả.'
+                $card.attr(
+
+                    'data-error',
+
+                    'Chưa xác nhận được kết quả. '
+                    + 'Hãy tải lại trước khi đánh giá thẻ này.'
+
                 );
 
                 return;
+
             }
 
 
-            // Khóa đánh giá lại thẻ trong phiên hiện tại.
-            // Chỉ thực hiện sau khi Backend xác nhận lưu.
+            // Khóa đánh giá lại thẻ vừa học.
             $card
+
                 .attr('data-eligible', '0')
+
                 .attr('data-type', 'reviewed_today')
+
                 .attr(
-                    'data-next-date',
+                    'data-scheduled',
                     data.next_review_date
                 );
+
+
+            // Cập nhật Streak trên Topbar.
+            if (
+                Number.isInteger(data.current_streak)
+            ) {
+
+                const label =
+                    data.current_streak + ' ngày';
+
+                $('.topbar-streak')
+
+                    .attr(
+                        'aria-label',
+                        'Chuỗi học tập ' + label
+                    )
+
+                    .find('span')
+
+                    .text(label);
+
+            }
+
+
+            // 12. Tìm thẻ tiếp theo.
+            const next = nextEligible(index);
+
+
+            // Luôn trở về mặt trước.
+            flipped = false;
+
+
+            // Nếu vẫn còn thẻ cần học.
+            if (next >= 0) {
+
+                index = next;
+
+                notice =
+
+                    'Đã lưu thẻ trước. '
+
+                    + 'Ngày ôn tiếp theo là '
+
+                    + day(data.next_review_date)
+
+                    + '. ';
+
+            } else {
+
+                // Nếu đã hoàn thành phiên.
+                notice =
+
+                    'Đã lưu. '
+
+                    + 'Không còn thẻ cần đánh giá '
+                    + 'trong phiên này. ';
+
+            }
 
         })
 
 
-        // 9. Xử lý lỗi AJAX.
-        .fail(function (xhr) {
+        // 13. Xử lý lỗi AJAX.
+        .fail(xhr => {
 
+            // Lỗi liên quan toàn bộ phiên học.
+            if (
+
+                [401, 419].includes(xhr.status) ||
+
+                xhr.responseJSON?.reason
+                    === 'date_changed'
+
+            ) {
+
+                sessionError =
+
+                    'Phiên đăng nhập hoặc ngày học '
+                    + 'đã thay đổi. Vui lòng tải lại.';
+
+                return;
+
+            }
+
+
+            // Lỗi riêng của từng thẻ.
             const errors = {
-
-                401: 'Phiên đăng nhập đã hết hạn.',
 
                 403: 'Bạn không có quyền học thẻ này.',
 
                 404: 'Thẻ không còn tồn tại.',
 
-                409: 'Thẻ hoặc ngày học đã thay đổi.',
-
-                419: 'Phiên làm việc đã hết hạn.',
+                409: 'Thẻ không còn đủ điều kiện đánh giá.',
 
                 422: 'Dữ liệu đánh giá không hợp lệ.'
+
             };
 
 
-            // Yêu cầu tải lại phiên nếu chưa xác nhận
-            // được kết quả đã lưu.
-            block(
-                (
-                    errors[xhr.status]
-                    || 'Chưa xác nhận được kết quả lưu.'
-                ) +
-                ' Vui lòng tải lại phiên học.'
-            );
+            // Chỉ khóa thẻ gặp lỗi.
+            $card
+
+                .attr('data-eligible', '0')
+
+                .attr(
+
+                    'data-error',
+
+                    (
+
+                        errors[xhr.status]
+
+                        || 'Chưa xác nhận được kết quả lưu.'
+
+                    )
+
+                    + ' Tải lại để kiểm tra.'
+
+                );
 
         })
 
 
-        // 10. Kết thúc yêu cầu AJAX.
-        .always(function () {
+        // 14. Kết thúc yêu cầu AJAX.
+        .always(() => {
 
             pending = false;
 
             render();
+
+
+            // Đưa người dùng tới thẻ mới.
+            if (!$card.is($cards.eq(index))) {
+
+                $cards.eq(index)
+
+                    .find('.study-flip')
+
+                    .get(0)
+
+                    .focus({
+                        preventScroll: true
+                    });
+
+
+                $cards.eq(index)
+
+                    .get(0)
+
+                    .scrollIntoView({
+                        block: 'nearest'
+                    });
+
+            }
 
         });
 
     });
 
 
-    // Khởi tạo giao diện khi tải trang.
+    // 15. Tránh sử dụng lại phiên học cũ
+    // khi trình duyệt phục hồi trang.
+    window.addEventListener('pageshow', event => {
+
+        if (event.persisted) {
+
+            window.location.reload();
+
+        }
+
+    });
+
+
+    // 16. Khởi tạo giao diện.
     render();
 
 });

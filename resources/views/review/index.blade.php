@@ -4,42 +4,62 @@
 @section('breadcrumb', 'Ôn tập')
 
 @php
-    // shortcut: fallback dữ liệu minh họa cho giao diện tĩnh, bỏ fallback khi nối ReviewController
-    $stats = $stats ?? [
-        'due_today' => 6,
-        'overdue' => 2,
-        'upcoming' => 14,
-    ];
 
-    $mission = $mission ?? [
-        'reviewed' => 1,
-        'target' => 3,
-        'streak' => 5,
-    ];
+    // Tổng số thẻ cần ôn.
+    $totalDue = (int) $stats['due_today']
+        + (int) $stats['overdue'];
 
-    $dueCards = $dueCards ?? [
-        ['front' => 'Class và Object', 'deck' => 'PHP OOP', 'type' => 'overdue', 'overdue_days' => 3],
-        ['front' => 'Khóa ngoại (Foreign Key)', 'deck' => 'MySQL cơ bản', 'type' => 'overdue', 'overdue_days' => 1],
-        ['front' => 'MVC là gì?', 'deck' => 'Laravel MVC', 'type' => 'today', 'overdue_days' => 0],
-        ['front' => 'Event Listener', 'deck' => 'JavaScript DOM', 'type' => 'today', 'overdue_days' => 0],
-    ];
 
-    $upcoming = $upcoming ?? [
-        ['label' => 'Ngày mai', 'count' => 5],
-        ['label' => 'Sau 2 ngày', 'count' => 4],
-        ['label' => 'Sau 3 ngày', 'count' => 5],
-    ];
+    // Mục tiêu ôn tập hôm nay.
+    $target = max(
+        0,
+        (int) $mission['target']
+    );
 
-    $totalDue = (int) $stats['due_today'] + (int) $stats['overdue'];
-    $target = max(0, (int) $mission['target']);
-    $reviewed = min($target, max(0, (int) $mission['reviewed']));
-    $remaining = max(0, $target - $reviewed);
-    $percent = $target > 0 ? (int) round(($reviewed / $target) * 100) : 0;
-    $maxUpcoming = max(1, collect($upcoming)->max('count') ?? 1);
+
+    // Số thẻ đã hoàn thành.
+    $reviewed = min(
+
+        $target,
+
+        max(
+            0,
+            (int) $mission['reviewed']
+        )
+
+    );
+
+    // Số thẻ còn lại.
+    $remaining = max(
+        0,
+        $target - $reviewed
+    );
+
+    // Tỷ lệ hoàn thành.
+    $percent = $target > 0
+
+        ? (int) round(
+            ($reviewed / $target) * 100
+        )
+
+        : 0;
+
+    // Giá trị lớn nhất để hiển thị biểu đồ.
+    $maxUpcoming = max(
+
+        1,
+
+        collect($upcoming)->max('count') ?? 1
+
+    );
+
+    // Kiểm tra Route kho Flashcard.
     $hasDecksRoute = Route::has('decks.index');
-    $reviewStartUrl = isset($firstReviewDeckId) && Route::has('study.show')
-        ? route('study.show', $firstReviewDeckId)
-        : null;
+
+    // Chỉ cho phép bắt đầu ôn khi có thẻ.
+    $reviewStartUrl = route('review.study', [
+        'filter' => 'all',
+    ]);
 @endphp
 
 @section('content')
@@ -72,7 +92,7 @@
         <div class="fc-review-stat fc-review-stat--upcoming">
             <span class="fc-review-stat__top">
                 <span class="fc-review-stat__icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
-                <span class="fc-review-stat__hint">Trong 3 ngày tới</span>
+                <span class="fc-review-stat__hint">Trong 7 ngày tới</span>
             </span>
             <span class="fc-review-stat__label">Sắp đến hạn</span>
             <strong class="fc-review-stat__value">{{ number_format($stats['upcoming'], 0, ',', '.') }}</strong>
@@ -80,7 +100,7 @@
     </div>
 
     {{-- 2. Nhiệm vụ ôn tập hôm nay (4 trạng thái: trống / chưa bắt đầu / đang làm / hoàn thành) --}}
-    @if ($target === 0 && $totalDue === 0)
+    @if ($target === 0 && empty($dueCards))
         <section class="fc-review-card fc-review-empty" aria-labelledby="fc-review-mission-title">
             <div class="fc-review-empty__info">
                 <span class="fc-review-empty__icon" aria-hidden="true"><i class="bi bi-check2-lg"></i></span>
@@ -133,18 +153,22 @@
                 </p>
 
                 @php
-                    $ctaLabel = $isDone ? 'Ôn thêm thẻ' : ($isInProgress ? 'Tiếp tục ôn' : 'Bắt đầu ôn');
+                    $ctaLabel = ($isDone || $target === 0)
+                        ? 'Ôn thêm thẻ'
+                        : ($isInProgress ? 'Tiếp tục ôn' : 'Bắt đầu ôn');
                     $btnClass = $isDone ? 'fc-review-btn--outline' : 'fc-review-btn--primary';
                 @endphp
-                @if ($reviewStartUrl)
-                    <a href="{{ $reviewStartUrl }}" class="btn fc-review-btn {{ $btnClass }}">
-                        {{ $ctaLabel }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-                @else
-                    <button type="button" class="btn fc-review-btn {{ $btnClass }}" disabled title="Màn hình lật thẻ ôn tập đang được cập nhật">
-                        {{ $ctaLabel }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </button>
-                @endif
+                <a href="{{ $reviewStartUrl }}"
+                    data-review-start
+                    data-review-url="{{ route('review.study') }}"
+                    class="btn fc-review-btn {{ $btnClass }}">
+
+                    {{ $ctaLabel }}
+
+                    <i class="bi bi-arrow-right"
+                        aria-hidden="true"></i>
+
+                </a>
             </div>
         </section>
     @endif
@@ -155,7 +179,7 @@
             <h2 id="fc-review-table-title" class="fc-review-card__title">Thẻ cần ôn</h2>
             <div class="fc-review-chips" role="group" aria-label="Lọc danh sách thẻ cần ôn">
                 <button type="button" class="fc-review-chip is-active" data-review-chip="all" aria-pressed="true">
-                    Tất cả ({{ $totalDue }})
+                    Tất cả ({{ count($dueCards) }})
                 </button>
                 <button type="button" class="fc-review-chip" data-review-chip="overdue" aria-pressed="false">
                     Quá hạn ({{ $stats['overdue'] }})
@@ -166,10 +190,11 @@
             </div>
         </div>
 
-        @if (empty($dueCards))
-            <p class="fc-review-note">Không có thẻ nào trong danh sách cần ôn.</p>
-        @else
-            <div class="table-responsive">
+            <div class="table-responsive fc-review-scroll"
+                data-review-scroll
+                tabindex="0"
+                aria-label="Danh sách thẻ cần ôn">
+
                 <table class="fc-review-table">
                     <thead>
                         <tr>
@@ -180,17 +205,40 @@
                     </thead>
                     <tbody>
                         @foreach ($dueCards as $card)
-                            @php $isOverdue = ($card['type'] ?? '') === 'overdue'; @endphp
-                            <tr data-review-row="{{ $isOverdue ? 'overdue' : 'today' }}">
+                            @php
+                                $rowType = match ($card['type'] ?? '') {
+                                    'overdue' => 'overdue',
+                                    'scheduled' => 'scheduled',
+                                    default => 'today',
+                                };
+
+                                $isOverdue = $rowType === 'overdue';
+                            @endphp
+
+                            <tr data-review-row="{{ $rowType }}">
                                 <td class="fc-review-table__card">{{ $card['front'] }}</td>
                                 <td class="fc-review-table__deck">{{ $card['deck'] }}</td>
                                 <td>
                                     @if ($isOverdue)
+
                                         <span class="fc-review-badge fc-review-badge--overdue">
-                                            {{ ($card['overdue_days'] ?? 0) > 0 ? 'Quá hạn ' . (int) $card['overdue_days'] . ' ngày' : 'Quá hạn' }}
+                                            {{ ($card['overdue_days'] ?? 0) > 0
+                                                ? 'Quá hạn ' . (int) $card['overdue_days'] . ' ngày'
+                                                : 'Quá hạn' }}
                                         </span>
+
+                                    @elseif ($rowType === 'scheduled')
+
+                                        {{ \Carbon\CarbonImmutable::parse(
+                                            $card['next_date']
+                                        )->format('d/m/Y') }}
+
                                     @else
-                                        <span class="fc-review-badge fc-review-badge--today">Hôm nay</span>
+
+                                        <span class="fc-review-badge fc-review-badge--today">
+                                            Hôm nay
+                                        </span>
+
                                     @endif
                                 </td>
                             </tr>
@@ -198,16 +246,14 @@
                     </tbody>
                 </table>
             </div>
-            <p class="fc-review-note" data-review-empty hidden>Không có thẻ nào khớp bộ lọc đang chọn.</p>
-            <p class="fc-review-note" data-review-caption data-total-due="{{ $totalDue }}">Hiển thị {{ count($dueCards) }}/{{ $totalDue }} thẻ cần ôn · Tự động ưu tiên thẻ quá hạn lâu nhất lên trước.</p>
-        @endif
+
     </section>
 
     {{-- 4. Lịch ôn sắp tới có thanh tỉ lệ --}}
     <section class="fc-review-card" aria-labelledby="fc-review-upcoming-title">
         <div class="fc-review-upcoming__head">
             <h2 id="fc-review-upcoming-title" class="fc-review-card__title">Lịch ôn sắp tới</h2>
-            <span class="fc-review-upcoming__sum">Tổng {{ number_format($stats['upcoming'], 0, ',', '.') }} thẻ trong 3 ngày tới</span>
+            <span class="fc-review-upcoming__sum">Tổng {{ number_format($stats['upcoming'], 0, ',', '.') }} thẻ trong 7 ngày tới</span>
         </div>
 
         <ul class="fc-review-upcoming">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Học Flashcard - IT Flashcards')
-@section('breadcrumb', 'Học Flashcard')
+@section('title', $title . ' - IT Flashcards')
+@section('breadcrumb', $title)
 
 @section('content')
 
@@ -13,12 +13,14 @@
     <header>
 
         <h1 class="h4 fw-bold">
-            Học Flashcard
+            {{ $title }}
         </h1>
 
         <div class="d-flex justify-content-between gap-2">
 
-            <span>{{ $deck->title }}</span>
+            <span id="study-deck">
+                {{ $deckName }}
+            </span>
 
             <span id="study-position"
                   class="text-nowrap">
@@ -49,15 +51,19 @@
 
             <section class="fc-box study-card text-center"
 
-                     data-url="{{ route('study.evaluate', [
-                         'card' => $card['id']
-                     ]) }}"
+                    data-url="{{ route('study.evaluate', [
+                        'card' => $card['id']
+                    ]) }}"
 
-                     data-type="{{ $card['type'] }}"
+                    data-deck="{{ $card['deck'] ?? $deckName }}"
 
-                     data-eligible="{{ $card['can_evaluate'] ? '1' : '0' }}"
+                    data-scheduled="{{ $card['next_date'] ?? '' }}"
 
-                     @if (!$loop->first) hidden @endif>
+                    data-type="{{ $card['type'] }}"
+
+                    data-eligible="{{ $card['can_evaluate'] ? '1' : '0' }}"
+
+                    @if (!$loop->first) hidden @endif>
 
                 {{-- Nút lật thẻ --}}
                 <button type="button"
@@ -264,26 +270,42 @@
 
         {{-- Xử lý bộ thẻ chưa có câu hỏi --}}
         <div class="fc-box">
-            Bộ thẻ này chưa có câu hỏi.
+            {{ $newOnly
+                ? 'Bộ này không còn thẻ mới.'
+                : 'Bộ thẻ này chưa có câu hỏi.' }}
+
         </div>
 
     @endif
 
 
-    {{-- 6. Thoát phiên học --}}
+    {{-- 6. Điều hướng và thoát phiên học --}}
     <div>
 
+        {{-- Tiếp tục học bộ khác còn thẻ mới --}}
+        @if ($newOnly)
+
+            <a class="btn btn-primary"
+
+               href="{{ route('study.new') }}"
+
+               id="study-more"
+
+               @if (count($cards)) hidden @endif>
+
+                Tiếp tục học thẻ mới
+
+            </a>
+
+        @endif
+
+
+        {{-- Nút thoát phiên học --}}
         <a id="study-exit"
 
            class="btn btn-outline-secondary"
 
-           href="{{ route('decks.show', [
-               'deck' => $deck
-           ] + request()->only([
-               'q',
-               'category',
-               'page'
-           ])) }}">
+           href="{{ $exitUrl }}">
 
             Thoát phiên học
 

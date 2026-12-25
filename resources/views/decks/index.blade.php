@@ -12,6 +12,18 @@
 
 <div class="fc-catalog d-grid gap-4">
 
+    {{-- Thông báo khi không còn thẻ mới --}}
+    @if (session('study_note'))
+
+        <p class="alert alert-info"
+           role="status">
+
+            {{ session('study_note') }}
+
+        </p>
+
+    @endif
+
     {{-- 1. Tiêu đề trang Flashcard --}}
     <header>
         <h1 class="h4 fw-bold mb-1">
@@ -114,7 +126,11 @@
             @empty
 
                 <p class="mb-0 text-secondary">
-                    Chưa có danh mục kiến thức.
+
+                    {{ $keyword !== ''
+                        ? 'Không có danh mục phù hợp.'
+                        : 'Chưa có danh mục kiến thức.' }}
+
                 </p>
 
             @endforelse

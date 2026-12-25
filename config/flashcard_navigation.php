@@ -10,12 +10,12 @@
         ],
 
         'roadmap' => [
-            'label' => 'Lộ trình IT',
+            'label' => 'Gợi ý',
             'icon' => 'bi-diagram-3',
             'route' => 'roadmap.index',
             'active' => ['roadmap.index'],
             'guest' => true,
-            'description' => 'Học theo lộ trình',
+            'description' => 'Gợi ý chủ đề học tập',
         ],
         'flashcards' => [
             'label' => 'Flashcard',

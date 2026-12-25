@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyStatisticsController;
 use App\Http\Controllers\StudyHistoryPageController;
+use App\Http\Controllers\ReviewController;
 
 
 // 1. Trang chủ dùng chung.
@@ -54,13 +55,22 @@ Route::middleware('auth')->group(function () {
     // 3.2. Nhóm chức năng học tập dành riêng cho User.
     Route::middleware('can:learn')->group(function () {
 
-        // Trang Lộ trình IT.
+        // Trang Gợi ý.
         Route::view('/roadmap', 'roadmap.index')
             ->name('roadmap.index');
 
-        // Trang Ôn tập.
-        Route::view('/review', 'review.index')
-            ->name('review.index');
+        // Trang Ôn tập lấy dữ liệu từ database.
+        Route::get('/review', [
+            ReviewController::class,
+            'index'
+        ])->name('review.index');
+
+
+        // Bắt đầu hoặc tiếp tục ôn tập.
+        Route::get('/review/study', [
+            ReviewController::class,
+            'study'
+        ])->name('review.study');
 
         //Kho Flashcard 
         Route::get('/decks', [DeckController::class, 'index'])
@@ -71,10 +81,20 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('deck')
             ->name('decks.show');   
 
-        // Trang học Flashcard.
+        // Tiếp tục học các thẻ mới.
+        Route::get('/study/new', [
+            StudyController::class,
+            'fresh'
+        ])->name('study.new');
+
+
+        // Trang học Flashcard theo bộ thẻ.
         Route::get('/study/{deck}', [
-            StudyController::class, 'show'
-        ])->name('study.show');
+            StudyController::class,
+            'show'
+        ])
+            ->whereNumber('deck')
+            ->name('study.show');
 
         // Ghi nhận kết quả đánh giá Flashcard.
         Route::post('/cards/{card}/progress', [

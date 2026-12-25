@@ -18,8 +18,12 @@ class StudyEvaluationService
     private const TIMEZONE = 'Asia/Ho_Chi_Minh';
     public function __construct(
         private StudyProgressService $progressService,
+
         private DailyStudyService $dailyService,
-        private DailyCardReviewService $reviewService
+
+        private DailyCardReviewService $reviewService,
+
+        private StreakService $streak
     ) {}
 
     public function evaluate(
@@ -135,19 +139,66 @@ class StudyEvaluationService
 
                 $this->persist($review);
 
-                if($this->dailyService->prepareCompletion($goal, $now)) {
+                // Kiểm tra người dùng vừa hoàn thành
+                // toàn bộ mục tiêu ngày hay chưa.
+                $completedNow = $this->dailyService
+                    ->prepareCompletion(
+                        $goal,
+                        $now
+                    );
+
+
+                // Lưu thời điểm hoàn thành nhiệm vụ.
+                if ($completedNow) {
+
                     $this->persist($goal);
+
                 }
                 
                 return [
+
+                    // Loại thẻ vừa đánh giá.
                     'type' => $prepared['type'],
-                    'status' => $prepared['progress']->status,
-                    'review_count' => $prepared['progress']->review_count,
+
+
+                    // Trạng thái ghi nhớ.
+                    'status' =>
+                        $prepared['progress']->status,
+
+
+                    // Tổng số lần đánh giá.
+                    'review_count' =>
+                        $prepared['progress']->review_count,
+
+
+                    // Ngày ôn tiếp theo.
                     'next_review_date' =>
+
                         $prepared['schedule']
+
                             ->next_review_date
+
                             ->toDateString(),
-                    'daily' => $this->dailyService->getToday($user,$now),
+
+
+                    // Chỉ tính lại Streak khi vừa
+                    // hoàn thành mục tiêu ngày.
+                    'current_streak' => $completedNow
+
+                        ? $this->streak->getForUser(
+                            $user,
+                            $now
+                        )['current_streak']
+
+                        : null,
+
+
+                    // Trạng thái nhiệm vụ hôm nay.
+                    'daily' => $this->dailyService->getToday(
+                        $user,
+                        $now
+                    ),
+
                 ];
         });
 

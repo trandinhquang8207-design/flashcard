@@ -16,72 +16,210 @@ class StudyCardPoolService
         private CardClassificationService $classifier
     ) {}
 
-    private function eligibleCardsQuery(): Builder {
+    // Lấy những thẻ thuộc bộ thẻ được phép học.
+    private function eligibleCardsQuery(): Builder
+    {
         return Card::query()
-            ->select(['cards.id', 'cards.deck_id'])
-            ->whereHas('deck', function($deck) {
-                $deck->where('visibility','public')
-                    ->where('status', 'published');
-            });
-    } 
 
-    public function countByType(
+            ->select([
+                'cards.id',
+                'cards.deck_id'
+            ])
+
+            ->whereHas(
+                'deck',
+                fn ($q) => $q->studyable()
+            );
+    }
+
+    // Lấy dữ liệu thẻ theo tài khoản
+    // và ngày học hiện tại.
+    public function cardsFor(
         User $user,
         CarbonImmutable $now
-    ): array {
-        if(!$user->exists || $user->getKey() === null) {
-            throw new InvalidArgumentException(
-                'A persisted user is required.'
-            );
-        }
+    ): Builder {
 
-        $userId = $user->getKey();
-
+        // Xác định ngày hiện tại theo giờ Việt Nam.
         $today = $now
             ->setTimezone(self::TIMEZONE)
             ->toDateString();
 
+
+        // Điều kiện lấy dữ liệu của đúng người dùng.
+        $mine = fn ($q) => $q->where(
+            'user_id',
+            $user->getKey()
+        );
+
+
+        // Lấy các thẻ được phép học.
+        return $this->eligibleCardsQuery()
+
+            // Nạp tiến độ và lịch ôn của người dùng.
+            ->with([
+                'studyProgress' => $mine,
+
+                'cardReviewSchedules' => $mine,
+            ])
+
+            // Kiểm tra thẻ đã được đánh giá
+            // trong ngày hôm nay hay chưa.
+            ->withExists([
+
+                'dailyCardReviews as reviewed_today' =>
+
+                    fn ($q) => $q->whereHas(
+
+                        'dailyStudyGoal',
+
+                        fn ($goal) => $mine($goal)
+                            ->where('study_date', $today)
+
+                    ),
+
+            ]);
+
+    }
+
+    // Xác định trạng thái học tập của một thẻ.
+    public function typeOf(
+        Card $card,
+        CarbonImmutable $now
+    ): string {
+
+        return $this->classifier->classify(
+
+            // Tiến độ học tập.
+            $card->studyProgress->first(),
+
+            // Lịch ôn tập.
+            $card->cardReviewSchedules->first(),
+
+            // Thời điểm hiện tại.
+            $now,
+
+            // Đã được đánh giá hôm nay hay chưa.
+            (bool) $card->reviewed_today
+
+        );
+
+    }
+
+    // Chuẩn bị dữ liệu hiển thị cho một Flashcard.
+    public function studyCard(
+        Card $card,
+        CarbonImmutable $now
+    ): array {
+
+        // Xác định trạng thái hiện tại.
+        $type = $this->typeOf($card, $now);
+
+        return [
+
+            // Thông tin thẻ.
+            'id' => $card->id,
+
+            'front_text' => $card->front_text,
+
+            'back_text' => $card->back_text,
+
+            'front_image' => $card->front_image,
+
+            'back_image' => $card->back_image,
+
+
+            // Trạng thái học tập.
+            'type' => $type,
+
+
+            // Ngày ôn tiếp theo.
+            'next_date' => $card
+                ->cardReviewSchedules
+                ->first()
+                ?->next_review_date
+                ?->toDateString(),
+
+
+            // Kiểm tra thẻ có được phép
+            // đánh giá ngay hay không.
+            'can_evaluate' => in_array(
+                $type,
+                [
+                    CardClassificationService::NEW,
+
+                    CardClassificationService::DUE,
+
+                    CardClassificationService::OVERDUE,
+                ],
+                true
+            ),
+
+        ];
+
+    }
+
+    // Đếm số lượng thẻ theo từng trạng thái.
+    public function countByType(
+        User $user,
+        CarbonImmutable $now
+    ): array {
+
+        // Kiểm tra tài khoản có tồn tại trong database.
+        if (!$user->exists || $user->getKey() === null) {
+
+            throw new InvalidArgumentException(
+                'A persisted user is required.'
+            );
+
+        }
+
+
+        // Khởi tạo bộ đếm với giá trị mặc định bằng 0.
         $counts = array_fill_keys([
+
             CardClassificationService::NEW,
+
             CardClassificationService::DUE,
+
             CardClassificationService::OVERDUE,
+
             CardClassificationService::NOT_DUE,
+
             CardClassificationService::REVIEWED_TODAY,
+
             CardClassificationService::NEEDS_REVIEW,
+
         ], 0);
 
-        $this->eligibleCardsQuery()
-            ->with([
-                'studyProgress' => fn($query) =>
-                    $query->where('user_id', $userId),
-                    'cardReviewSchedules' => fn($query) =>
-                        $query->where('user_id', $userId),
-            ])
-            ->withExists([
-                'dailyCardReviews as reviewed_today' =>
-                    function($query) use ($userId, $today) {
-                        $query->whereHas(
-                            'dailyStudyGoal',
-                            function($goal) use ($userId, $today) {
-                                $goal->where('user_id', $userId)
-                                    ->where('study_date', $today);
-                            }
-                        );
-                    },
-            ])
-            ->chunkById(200, function ($cards) use (&$counts, $now) {
-                foreach($cards as $card) {
-                    $type = $this->classifier->classify(
-                        $card->studyProgress->first(),
-                        $card->cardReviewSchedules->first(),
-                        $now,
-                        (bool) $card->reviewed_today
-                    );
-                    $counts[$type]++;
-                }
-            }, 'cards.id', 'id');
 
-            return $counts;
+        // Lấy dữ liệu thẻ của người dùng.
+        $this->cardsFor($user, $now)
+
+            // Xử lý từng nhóm 200 thẻ.
+            ->chunkById(
+                200,
+
+                function ($cards) use (&$counts, $now) {
+
+                    foreach ($cards as $card) {
+
+                        // Xác định trạng thái và tăng bộ đếm.
+                        $counts[
+                            $this->typeOf($card, $now)
+                        ]++;
+
+                    }
+
+                },
+
+                'cards.id',
+
+                'id'
+            );
+
+
+        return $counts;
+
     }
 
     //Truy vấn tiến độ hợp lệ.

@@ -123,12 +123,19 @@
                             <p class="fc-study-muted">Thực tế đã thực hiện: {{ $actual }} thẻ.</p>
                         @endif
                         @unless ($done)
-                            {{-- Chưa có hàng đợi toàn kho: không tạo liên kết giả. --}}
                             <div class="fc-study-task-action">
-                                <button type="button" class="btn {{ $item['button'] }} fc-study-task-button">
+
+                                <a href="{{ route(
+                                        $key === 'new_cards'
+                                            ? 'decks.index'
+                                            : 'review.index'
+                                    ) }}"
+                                class="btn {{ $item['button'] }} fc-study-task-button">
+
                                     {{ $item['action'] }}
-                                </button>
-                                <p class="fc-study-muted">Hàng đợi chưa khả dụng.</p>
+
+                                </a>
+
                             </div>
                         @endunless
                     @endif

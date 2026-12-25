@@ -85,6 +85,7 @@
                     {{-- Từ khóa tìm kiếm --}}
                     <input type="search"
                         id="topbar-search-input"
+                        value="{{ $keyword ?? '' }}"
                         name="q"
                         class="topbar-search-input"
                         placeholder="Tìm kiếm"
