@@ -20,7 +20,7 @@
 
             <div class="mb-3">
                 <label for="name" class="form-label fw-semibold">Tên danh mục <span class="text-danger">*</span></label>
-                <input id="name" name="name" type="text" required maxlength="150"
+                <input id="name" name="name" type="text" required maxlength="120"
                        value="{{ old('name', $category->name) }}"
                        class="form-control @error('name') is-invalid @enderror">
                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror

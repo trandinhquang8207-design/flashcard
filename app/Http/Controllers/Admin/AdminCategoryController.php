@@ -78,7 +78,7 @@ class AdminCategoryController extends Controller
         ]);
 
         return $request->validate([
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['required', 'string', 'max:120'],
             'slug' => [
                 'required',
                 'string',
