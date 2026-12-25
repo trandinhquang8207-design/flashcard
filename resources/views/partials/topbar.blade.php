@@ -16,7 +16,8 @@
     </div>
 
     <!-- Thanh tìm kiếm -->
-    {{-- Khu vực Streak và tìm kiếm --}}
+    {{-- Khu vực Streak và tìm kiếm (chỉ hiển thị cho Guest và người học) --}}
+    @unless (auth()->user()?->can('admin'))
     <div class="topbar-center">
 
         {{-- 1. Hiển thị chuỗi ngày học liên tiếp --}}
@@ -118,6 +119,7 @@
         @endif
 
     </div>
+    @endunless
 
     <div class="topbar-right">
         @guest

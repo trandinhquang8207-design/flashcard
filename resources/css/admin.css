@@ -1,0 +1,214 @@
+/* Khu vực nội dung quản trị Admin (dùng chung layout/sidebar/topbar với người học) */
+
+.fc-admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.fc-admin-alert {
+    margin: 0;
+    border-radius: var(--fc-radius);
+    font-size: 0.9rem;
+}
+
+.fc-admin-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fc-admin-head h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.fc-admin-head p {
+    margin: 0;
+    color: var(--fc-muted);
+    font-size: 0.92rem;
+}
+
+.fc-admin-card {
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--fc-radius);
+    padding: 20px;
+}
+
+.fc-admin-card__title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.fc-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.fc-admin-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-border);
+    border-radius: var(--fc-radius);
+    padding: 18px 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease;
+}
+
+.fc-admin-stat:hover {
+    border-color: var(--fc-primary);
+}
+
+.fc-admin-stat__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--fc-primary-soft);
+    color: var(--fc-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.fc-admin-stat__label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--fc-muted);
+}
+
+.fc-admin-stat__value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--fc-primary);
+    line-height: 1.2;
+}
+
+.fc-admin-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.fc-admin-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--fc-border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fc-admin-shortcut:hover {
+    border-color: var(--fc-primary);
+    background: var(--fc-bg);
+}
+
+.fc-admin-shortcut strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--fc-text);
+}
+
+.fc-admin-shortcut span {
+    font-size: 0.82rem;
+    color: var(--fc-muted);
+}
+
+.fc-admin-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.fc-admin-filter .form-control {
+    flex: 1 1 220px;
+}
+
+.fc-admin-filter .form-select {
+    flex: 0 1 200px;
+}
+
+.fc-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.fc-admin-table thead th {
+    padding: 10px 12px;
+    background: #f4f6f9;
+    color: var(--fc-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.fc-admin-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #eef1f5;
+    vertical-align: middle;
+}
+
+.fc-admin-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fc-admin-badge--published {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.fc-admin-badge--draft {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.fc-admin-badge--neutral {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.fc-admin-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.fc-admin-thumb {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--fc-border);
+}
+
+.fc-admin-preview {
+    max-width: 220px;
+    max-height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--fc-border);
+}

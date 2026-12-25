@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
+// Controller dành cho người dùng.
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DeckController;
 use App\Http\Controllers\AuthController;
@@ -10,6 +11,11 @@ use App\Http\Controllers\StudyStatisticsController;
 use App\Http\Controllers\StudyHistoryPageController;
 use App\Http\Controllers\ReviewController;
 
+// Controller dành cho quản trị viên.
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDeckController;
+use App\Http\Controllers\Admin\AdminCardController;
 
 // 1. Trang chủ dùng chung.
 Route::get('/', [HomeController::class, 'index'])
@@ -112,4 +118,15 @@ Route::middleware('auth')->group(function () {
             StudyHistoryPageController::class
         )->name('study.history.page');
     });
+
+    // 3.3. Nhóm chức năng quản trị dành riêng cho Admin.
+    Route::middleware('can:admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('/', AdminDashboardController::class)->name('dashboard');
+            Route::resource('categories', AdminCategoryController::class)->except(['show']);
+            Route::resource('decks', AdminDeckController::class)->except(['show']);
+            Route::resource('cards', AdminCardController::class)->except(['show']);
+        });
 });

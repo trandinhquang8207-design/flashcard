@@ -13,6 +13,7 @@
 @import "./decks.css";
 @import "./study.css";
 @import "./review.css";
+@import "./admin.css";
 
 body {
     margin: 0;
