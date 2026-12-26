@@ -66,7 +66,9 @@
                     @error('front_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     @if ($card->front_image)
                         <div class="mt-2 d-flex align-items-center gap-3">
-                            <img src="{{ asset('storage/' . $card->front_image) }}" alt="Ảnh mặt trước" class="fc-admin-preview">
+                            <img src="{{ \App\Models\Card::imageUrl($card->front_image) }}"
+                                alt="Ảnh mặt trước"
+                                class="fc-admin-preview">
                             <div class="form-check">
                                 <input id="remove_front_image" name="remove_front_image" value="1" type="checkbox" class="form-check-input">
                                 <label for="remove_front_image" class="form-check-label text-danger">Xóa ảnh</label>
@@ -82,7 +84,9 @@
                     @error('back_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     @if ($card->back_image)
                         <div class="mt-2 d-flex align-items-center gap-3">
-                            <img src="{{ asset('storage/' . $card->back_image) }}" alt="Ảnh mặt sau" class="fc-admin-preview">
+                            <img src="{{ \App\Models\Card::imageUrl($card->back_image) }}"
+                                alt="Ảnh mặt sau"
+                                class="fc-admin-preview">
                             <div class="form-check">
                                 <input id="remove_back_image" name="remove_back_image" value="1" type="checkbox" class="form-check-input">
                                 <label for="remove_back_image" class="form-check-label text-danger">Xóa ảnh</label>

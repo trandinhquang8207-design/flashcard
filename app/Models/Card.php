@@ -9,6 +9,43 @@ class Card extends Model
 {
     protected $fillable = ['front_text', 'back_text', 'front_image', 'back_image', 'position'];
 
+    /**
+     * Xác định đường dẫn hình ảnh Flashcard.
+     *
+     * Ảnh mới được lưu trong database.
+     * Ảnh cũ tiếp tục được đọc từ Laravel Storage.
+     */
+    public static function imageUrl(?string $ref): ?string
+    {
+        // 1. Kiểm tra ảnh được lưu trong database.
+        if (
+            preg_match(
+                '/^db:([1-9][0-9]*)$/D',
+                $ref ?? '',
+                $match
+            )
+        ) {
+            return route('card-images.show', [
+                'image' => $match[1]
+            ]);
+        }
+
+        // 2. Hỗ trợ hình ảnh cũ trong Storage.
+        if (
+            $ref &&
+            !str_contains($ref, '..') &&
+            preg_match(
+                '~\A(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(png|jpe?g|webp|gif)\z~i',
+                $ref
+            )
+        ) {
+            return asset('storage/' . $ref);
+        }
+
+        // 3. Không có ảnh hợp lệ.
+        return null;
+    }
+
     protected function casts(): array
     {
         return ['position' => 'integer'];

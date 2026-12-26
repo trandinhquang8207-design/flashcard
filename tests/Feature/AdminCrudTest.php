@@ -90,7 +90,46 @@ class AdminCrudTest extends TestCase
         ])->assertRedirect("/admin/cards?deck={$deck->id}");
 
         $card = Card::where('deck_id', $deck->id)->firstOrFail();
-        Storage::disk('public')->assertExists($card->front_image);
+
+        // R1-10: Kiểm tra ảnh Flashcard trong database.
+        $this->assertDatabaseHas('card_images', [
+
+            'card_id' => $card->id,
+
+            'side' => 'front',
+
+            'mime_type' => 'image/png',
+
+        ]);
+
+        // Kiểm tra mã liên kết ảnh.
+        $front = $card->front_image;
+
+        $this->assertStringStartsWith(
+            'db:',
+            $front
+        );
+
+        // Không tạo file mới trong Storage.
+        $this->assertSame(
+            [],
+            Storage::disk('public')->allFiles('cards')
+        );
+
+        // Kiểm tra nội dung ảnh trả về.
+        $this->get(
+            Card::imageUrl($front)
+        )
+            ->assertOk()
+            ->assertContent(
+                $this->fakePng('expected.png')->get()
+            );
+
+        // Kiểm tra tương thích ảnh Storage cũ.
+        $this->assertSame(
+            asset('storage/cards/old.jpg'),
+            Card::imageUrl('cards/old.jpg')
+        );
 
         $this->actingAs($admin)->put("/admin/cards/{$card->id}", [
             'deck_id' => $deck->id,
@@ -99,9 +138,97 @@ class AdminCrudTest extends TestCase
             'back_text' => 'Thực thể đang chạy của một Image.',
         ])->assertRedirect("/admin/cards?deck={$deck->id}");
 
+        // Kiểm tra khi chỉ sửa nội dung chữ,
+        // ảnh hiện tại không bị mất.
+        $this->assertSame(
+            $front,
+            $card->refresh()->front_image
+        );
+
+        // Lấy thông tin thẻ đang kiểm thử.
+        $fields = $card->only(
+            'deck_id',
+            'position',
+            'front_text',
+            'back_text'
+        );
+
+        // Thay ảnh mặt trước và thêm ảnh mặt sau.
+        $this->put(
+            "/admin/cards/{$card->id}",
+            $fields + [
+
+                'front_image' => $this->fakePng(
+                    'replacement.png'
+                ),
+
+                'back_image' => $this->fakePng(
+                    'back.png'
+                ),
+
+            ]
+        )->assertSessionHasNoErrors();
+
+        // Kiểm tra ảnh mặt trước đã thay đổi.
+        $this->assertNotSame(
+            $front,
+            $card->refresh()->front_image
+        );
+
+        // Ảnh cũ không còn tồn tại.
+        $this->get(
+            Card::imageUrl($front)
+        )->assertNotFound();
+
+        // Kiểm tra đủ hai ảnh trong database.
+        $this->assertDatabaseCount(
+            'card_images',
+            2
+        );
+
+        // Xóa riêng ảnh mặt trước.
+        $this->put(
+            "/admin/cards/{$card->id}",
+            $fields + [
+
+                'remove_front_image' => 1
+
+            ]
+        )->assertSessionHasNoErrors();
+
+        // Mặt trước không còn ảnh.
+        $this->assertNull(
+            $card->refresh()->front_image
+        );
+
+        // Kiểm tra bản ghi ảnh đã bị xóa.
+        $this->assertDatabaseMissing('card_images', [
+
+            'card_id' => $card->id,
+
+            'side' => 'front',
+
+        ]);
+
+        // Kiểm tra User có thể xem ảnh mặt sau.
+        $this->actingAs(
+            $this->makeUser()
+        )
+            ->get(
+                Card::imageUrl($card->back_image)
+            )
+            ->assertOk();
+
         $this->actingAs($admin)->delete("/admin/cards/{$card->id}")
             ->assertRedirect("/admin/cards?deck={$deck->id}");
         $this->assertDatabaseMissing('cards', ['id' => $card->id]);
+
+        // Kiểm tra ON DELETE CASCADE.
+        $this->assertDatabaseMissing('card_images', [
+
+            'card_id' => $card->id
+
+        ]);
 
         // Deck soft delete
         $this->actingAs($admin)->delete("/admin/decks/{$deck->id}")

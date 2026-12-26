@@ -128,5 +128,17 @@ Route::middleware('auth')->group(function () {
             Route::resource('categories', AdminCategoryController::class)->except(['show']);
             Route::resource('decks', AdminDeckController::class)->except(['show']);
             Route::resource('cards', AdminCardController::class)->except(['show']);
-        });
+    });
+
+    // R1-10: Hiển thị ảnh Flashcard từ database.
+    // Sử dụng chung cho Admin và User đã đăng nhập.
+    Route::get(
+        '/card-images/{image}',
+        \App\Http\Controllers\CardImageController::class
+    )
+        ->middleware('auth')
+        ->whereNumber('image')
+        ->name('card-images.show');    
 });
+
+

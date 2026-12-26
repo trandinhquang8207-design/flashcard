@@ -93,24 +93,18 @@
                             <span class="study-text">{{ $card[$side . '_text'] }}</span>
 
                             @php
-                                // Chỉ chấp nhận đường dẫn ảnh tương đối
-                                // thuộc public disk.
-                                $image = $card[
-                                    $side . '_image'
-                                ] ?? '';
-
-                                $validImage = preg_match(
-                                    '~\A(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.(png|jpe?g|webp|gif)\z~i',
-                                    $image
-                                ) && !str_contains($image, '..');
+                                // R1-10: Đọc ảnh từ database hoặc Storage cũ.
+                                $imageUrl = \App\Models\Card::imageUrl(
+                                    $card[$side . '_image'] ?? null
+                                );
                             @endphp
 
-                            @if ($validImage)
+                            @if ($imageUrl)
 
                                 <img class="study-image"
-                                     src="{{ asset('storage/' . $image) }}"
-                                     alt="Ảnh minh họa {{ $label }}"
-                                     loading="lazy">
+                                    src="{{ $imageUrl }}"
+                                    alt="Ảnh minh họa {{ $label }}"
+                                    loading="lazy">
 
                             @endif
 
