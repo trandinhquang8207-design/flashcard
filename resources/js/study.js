@@ -36,13 +36,9 @@ $(function () {
 
             const i =
                 (from + step) % $cards.length;
-
-            if (eligible(i)) {
-
+            if (eligible(i) && !$cards.eq(i).attr('data-error')) {
                 return i;
-
             }
-
         }
 
         // Không còn thẻ đủ điều kiện.

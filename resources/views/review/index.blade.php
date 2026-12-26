@@ -131,7 +131,7 @@
                     @if ($isDone)
                         <span class="fc-review-badge fc-review-badge--done">Hoàn thành</span>
                     @elseif ($isInProgress)
-                        <span class="fc-review-badge fc-review-badge--progress">Đang làm dở</span>
+                        <span class="fc-review-badge fc-review-badge--progress">Tiếp tục</span>
                     @else
                         <span class="fc-review-badge fc-review-badge--idle">Chưa bắt đầu</span>
                     @endif
