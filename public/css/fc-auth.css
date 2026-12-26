@@ -1,0 +1,429 @@
+
+   /* IT FLASHCARD - LOGIN & REGISTER */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #0057b8;
+    --ink: #162e50;
+    --muted: #586b85;
+}
+
+
+/* 1. Thiết lập chung */
+
+body {
+    margin: 0;
+    background: #f3f6fb;
+    color: var(--ink);
+
+    font: 15px/1.5 "Be Vietnam Pro",
+          system-ui,
+          sans-serif;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+
+
+/* 2. Header */
+
+header {
+    width: min(1140px, 92%);
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+}
+
+header a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.brand {
+    font-size: 21px;
+    letter-spacing: -0.6px;
+}
+
+.brand svg {
+    width: 32px;
+    height: 32px;
+}
+
+.home {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* 3. Khung giao diện chính */
+
+main {
+    min-height: calc(100svh - 80px);
+    display: grid;
+    place-items: center;
+    padding: 12px 4% 56px;
+}
+
+.shell {
+    background: white;
+
+    display: grid;
+    grid-template-columns: 46% 54%;
+
+    width: min(1050px, 100%);
+
+    border-radius: 26px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 18px 65px #173c7412,
+        0 0 0 1px #173c740a;
+}
+
+
+/* 4. Khu vực minh họa bên trái */
+
+aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 48px;
+
+    position: relative;
+    overflow: hidden;
+
+    padding: 52px 30px;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at 85% 5%,
+            #338ef5,
+            transparent 53%
+        ),
+        linear-gradient(
+            155deg,
+            #075fcc,
+            #07377f
+        );
+}
+
+aside::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            #ffffff33 1px,
+            transparent 1.5px
+        )
+        0 0 / 20px 20px;
+
+    mask-image:
+        linear-gradient(
+            120deg,
+            black,
+            transparent 58%
+        );
+}
+
+.art {
+    width: min(100%, 355px);
+    height: auto;
+
+    position: relative;
+    overflow: visible;
+
+    stroke: none;
+}
+
+
+/* 5. Nội dung giới thiệu */
+
+.pitch {
+    text-align: center;
+    position: relative;
+}
+
+.pitch strong {
+    display: block;
+
+    font-size: clamp(
+        26px,
+        2.5vw,
+        34px
+    );
+
+    line-height: 1.28;
+    letter-spacing: -1px;
+}
+
+.pitch p {
+    margin: 15px auto 0;
+    max-width: 310px;
+
+    color: #e1efff;
+    line-height: 1.7;
+}
+
+
+/* 6. Form đăng nhập và đăng ký */
+
+section {
+    align-self: center;
+
+    padding:
+        52px
+        clamp(34px, 6vw, 82px);
+
+    min-width: 0;
+}
+
+h1 {
+    font-size: 32px;
+    line-height: 1.24;
+    letter-spacing: -1px;
+    margin: 0;
+}
+
+p {
+    color: var(--muted);
+    margin: 9px 0 26px;
+}
+
+label {
+    display: block;
+    font-weight: 650;
+    margin: 16px 0 7px;
+    font-size: 14px;
+}
+
+
+/* 7. Ô nhập liệu */
+
+.field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: #7386a0;
+}
+
+.field > svg {
+    position: absolute;
+    left: 15px;
+    pointer-events: none;
+}
+
+input,
+button {
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    min-width: 0;
+
+    border: 1px solid #cdd7e4;
+    border-radius: 11px;
+
+    padding: 0 44px;
+    height: 49px;
+
+    background: white;
+    color: var(--ink);
+}
+
+input::placeholder {
+    color: #78899f;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--blue);
+
+    box-shadow:
+        0 0 0 3px #0057b819;
+}
+
+
+/* 8. Nút hiện và ẩn mật khẩu */
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+.eye {
+    position: absolute;
+    right: 3px;
+
+    display: grid;
+    place-items: center;
+
+    width: 43px;
+    height: 43px;
+
+    background: transparent;
+    border-radius: 9px;
+    color: #60728b;
+}
+
+.eye:hover {
+    background: #edf5ff;
+}
+
+.eye:not([aria-pressed="true"]) line {
+    display: none;
+}
+
+
+/* 9. Nút gửi form */
+
+.submit {
+    margin-top: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    background: var(--blue);
+    color: white;
+
+    border-radius: 11px;
+
+    width: 100%;
+    height: 50px;
+
+    font-weight: 700;
+
+    box-shadow:
+        0 6px 14px #0057b821;
+}
+
+.submit:hover {
+    background: #004796;
+}
+
+
+/* 10. Chuyển đổi Login và Register */
+
+.switch {
+    margin: 24px 0 0;
+    text-align: center;
+    font-size: 14px;
+}
+
+
+/* 11. Thông báo lỗi */
+
+.error {
+    color: #ae2135;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+input[aria-invalid="true"] {
+    border-color: #ae2135;
+}
+
+:focus-visible {
+    outline: 3px solid #1370cf;
+    outline-offset: 3px;
+}
+
+
+/* 12. Responsive Tablet và Mobile */
+
+@media (max-width: 800px) {
+
+    aside {
+        display: none;
+    }
+
+    .shell {
+        display: block;
+        max-width: 480px;
+        border-radius: 19px;
+    }
+
+    section {
+        padding: 35px 7%;
+    }
+
+    header {
+        height: 68px;
+        width: 90%;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    .home {
+        font-size: 13px;
+    }
+
+    main {
+        min-height: calc(100svh - 68px);
+        padding-bottom: 40px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    input {
+        font-size: 16px;
+    }
+}
+
+
+/* 13. Điện thoại màn hình nhỏ */
+
+@media (max-width: 380px) {
+
+    .home svg {
+        display: none;
+    }
+
+    section {
+        padding: 27px 18px;
+    }
+
+    .switch {
+        font-size: 13px;
+    }
+}

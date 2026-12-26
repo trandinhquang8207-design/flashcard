@@ -61,7 +61,6 @@
                                     @endif
                                     <div>
                                         <div class="fw-semibold">{{ $deck->title }}</div>
-                                        <small class="text-muted">{{ $deck->slug }}</small>
                                     </div>
                                 </div>
                             </td>

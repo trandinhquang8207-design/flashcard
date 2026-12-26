@@ -141,8 +141,20 @@
 .topbar-actions .btn {
     --bs-btn-font-size: 0.8125rem;
     --bs-btn-padding-x: 0.625rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
     min-height: 40px;
+
+    padding: 0 var(--bs-btn-padding-x);
+
+    line-height: 1.2;
     white-space: nowrap;
+    text-align: center;
+
+    box-sizing: border-box;
 }
 
 .topbar-actions .btn-primary {
@@ -150,6 +162,10 @@
     --bs-btn-border-color: var(--fc-primary);
     --bs-btn-disabled-bg: var(--fc-primary);
     --bs-btn-disabled-border-color: var(--fc-primary);
+
+    width: auto;
+    flex-shrink: 0;
+    padding-inline: 12px;
 }
 
 .topbar-actions .btn-outline-primary {

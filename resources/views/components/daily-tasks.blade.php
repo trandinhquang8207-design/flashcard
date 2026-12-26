@@ -119,9 +119,7 @@
                                 Còn {{ $remaining }} thẻ để hoàn thành.
                             @endif
                         </p>
-                        @if ($actual > $completed)
-                            <p class="fc-study-muted">Thực tế đã thực hiện: {{ $actual }} thẻ.</p>
-                        @endif
+                        
                         @unless ($done)
                             <div class="fc-study-task-action">
 
